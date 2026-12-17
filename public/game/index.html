@@ -1,0 +1,3772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FARTNITE</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box }
+html,body { width:100%; height:100%; overflow:hidden; background:#0d0d0d }
+#c { display:block; width:100%; height:100%; cursor:crosshair }
+#crosshair {
+  position:fixed; top:50%; left:50%; width:5px; height:5px;
+  background:rgba(255,255,255,0.92); border-radius:50%;
+  transform:translate(-50%,-50%); pointer-events:none;
+  box-shadow:0 0 5px rgba(0,0,0,0.9);
+}
+#timer {
+  position:fixed; top:16px; left:50%; transform:translateX(-50%);
+  font:400 32px/1 'Russo One',sans-serif; color:#fff; letter-spacing:4px;
+  text-shadow:0 0 18px rgba(255,200,50,0.5), 2px 2px 0 rgba(0,0,0,0.9);
+  pointer-events:none;
+}
+#launches {
+  position:fixed; top:16px; left:18px;
+  font:14px/1 'Share Tech Mono',monospace; color:#e8c84a;
+  text-shadow:1px 1px 4px #000; pointer-events:none;
+}
+#board {
+  position:fixed; top:38px; left:18px;
+  font:13px/1.85 'Share Tech Mono',monospace; color:rgba(255,255,255,0.75);
+  text-shadow:1px 1px 3px #000; pointer-events:none;
+}
+#ministryCounter {
+  position:fixed; top:200px; left:18px;
+  font:12px/1.4 'Share Tech Mono',monospace; color:#d8cba0;
+  text-shadow:1px 1px 3px #000; pointer-events:none; max-width:260px;
+}
+#loadingScreen {
+  position:fixed; inset:0; z-index:2; background:#000;
+}
+#loadingScreen img {
+  width:100%; height:100%; object-fit:cover;
+}
+#msg {
+  position:fixed; top:42%; left:50%; transform:translate(-50%,-50%); z-index:10;
+  font:400 62px/1 'Russo One',sans-serif; color:#e8c84a; letter-spacing:4px;
+  text-align:center; text-shadow:5px 5px 0 #6B0000, 0 0 50px rgba(255,160,0,0.3);
+  pointer-events:none; white-space:pre-line;
+}
+#sub {
+  position:fixed; top:calc(42% + 60px); left:50%; transform:translateX(-50%); z-index:10;
+  font:400 15px/1.8 'Russo One',sans-serif; color:rgba(255,255,255,0.70);
+  text-align:center; letter-spacing:2px; text-shadow:1px 1px 4px #000;
+  pointer-events:none; white-space:pre-line;
+}
+#indicator {
+  position:fixed; top:16px; right:18px;
+  font:12px/1 'Share Tech Mono',monospace; color:rgba(255,255,255,0.55);
+  text-align:right; text-shadow:1px 1px 3px #000; pointer-events:none;
+}
+#controls {
+  position:fixed; bottom:14px; left:50%; transform:translateX(-50%);
+  font:11px/1 'Share Tech Mono',monospace; color:rgba(255,255,255,0.38);
+  text-align:center; letter-spacing:1.2px; pointer-events:none;
+}
+#hitmark {
+  position:fixed; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none; opacity:0;
+  filter:drop-shadow(0 0 4px rgba(255,200,80,0.9));
+}
+@keyframes hitflash {
+  0%   { opacity:1; transform:translate(-50%,-50%) scale(1.5); }
+  18%  { opacity:1; transform:translate(-50%,-50%) scale(1.0); }
+  100% { opacity:0; transform:translate(-50%,-50%) scale(0.85); }
+}
+#hitmark.flash { animation: hitflash 0.48s ease-out forwards; }
+#nametags { position:fixed; inset:0; pointer-events:none; z-index:5; }
+.nametag {
+  position:absolute; transform:translate(-50%,-100%);
+  color:#5ab4ff; font-size:12px; font-weight:600;
+  text-shadow:0 0 4px rgba(0,0,0,0.85), 0 1px 2px rgba(0,0,0,0.9);
+  white-space:nowrap; pointer-events:none;
+}
+#debugOverlay {
+  position:fixed; top:8px; left:8px; z-index:50;
+  font-family:monospace; font-size:12px; line-height:1.5;
+  color:#0f0; background:rgba(0,0,0,0.65); padding:6px 10px;
+  border-radius:4px; white-space:pre; pointer-events:none;
+}
+#settingsPanel {
+  position:fixed; inset:0; z-index:300;
+  background:rgba(0,0,0,0.55);
+  display:flex; align-items:center; justify-content:center;
+}
+#settingsPanel.hidden { display:none; }
+#settingsBox {
+  background:rgba(20,16,10,0.97); border:2px solid #e8c84a;
+  border-radius:10px; padding:22px 28px; max-width:1180px; width:92%;
+  max-height:86vh; overflow-y:auto; color:#f0e6d0;
+  box-shadow:0 0 40px rgba(0,0,0,0.6);
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:0 30px;
+  font-family:inherit;
+}
+#settingsBox.single-col { grid-template-columns:1fr; max-width:440px; }
+#settingsBox h1 { grid-column:1/-1; margin:0 0 4px; font-size:21px; color:#e8c84a; text-align:center; letter-spacing:1px; }
+#settingsBox .joke { grid-column:1/-1; text-align:center; font-style:italic; opacity:0.75; margin:0 0 16px; font-size:12.5px; }
+#settingsBox .joke.small { font-size:11px; margin-bottom:10px; }
+#settingsBox h2 { font-size:15px; color:#e8c84a; border-bottom:1px solid #6b5a30; padding-bottom:4px; margin:4px 0 6px; }
+#settingsBox h3 { font-size:12.5px; color:#cbb87a; margin:16px 0 6px; }
+#settingsBox .joke-inline { font-weight:normal; opacity:0.6; font-size:10.5px; font-style:italic; }
+.srow { display:block; font-size:12.5px; margin:11px 0; color:#e8dcc0; }
+.srow input[type=range] { width:100%; accent-color:#e8c84a; display:block; margin-top:4px; }
+.crow { display:flex; align-items:center; gap:8px; font-size:12.5px; margin:12px 0; color:#e8dcc0; }
+.crow input { accent-color:#e8c84a; }
+.keybind-row {
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:11.5px; margin:5px 0; color:#d8ccae;
+}
+.keybind-row button {
+  background:#3a2f18; color:#e8c84a; border:1px solid #6b5a30; border-radius:4px;
+  padding:3px 10px; cursor:pointer; font-size:11px; min-width:80px;
+}
+.keybind-row button.waiting { background:#e8c84a; color:#221a08; }
+.overlay-check-row {
+  font-size:11.5px; margin:5px 0; display:flex; align-items:center; gap:6px; color:#d8ccae;
+}
+.overlay-check-row input { accent-color:#e8c84a; }
+.side-button {
+  display:block; width:100%; margin-top:14px; padding:8px; background:#3a2f18;
+  color:#e8c84a; border:1px solid #6b5a30; border-radius:6px; font-weight:700;
+  cursor:pointer; font-size:12.5px;
+}
+.side-button:hover { background:#4a3c20; }
+#settingsCloseBtn {
+  grid-column:1/-1; margin-top:20px; padding:9px; background:#e8c84a; color:#221a08;
+  border:none; border-radius:6px; font-weight:700; cursor:pointer; font-size:13.5px;
+  letter-spacing:0.5px;
+}
+#settingsCloseBtn:hover { background:#f4d878; }
+#hostSettingsCol.hidden, #hostControlsCol.hidden { display:none; }
+</style>
+</head>
+
+<body>
+<div id="loadingScreen"><img src="sheep-bucket.png" alt="loading"></div>
+<canvas id="c"></canvas>
+<div id="crosshair"></div>
+<div id="timer">10:00</div>
+<div id="launches">Launches: 0</div>
+<div id="board"></div>
+<div id="ministryCounter"></div>
+<div id="msg">FARTNITE</div>
+<div id="sub">Click anywhere to play — and now for something completely different</div>
+<div id="indicator"></div>
+<div id="controls">WASD Move · SHIFT Sprint · SPACE Jump / Wall-Jump · LMB Attack/Fire · RMB Block · Scroll = Cycle Weapon</div>
+<div id="hitmark">
+  <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="3"  y1="3"  x2="11" y2="11" stroke="#ffd966" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="33" y1="3"  x2="25" y2="11" stroke="#ffd966" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="3"  y1="33" x2="11" y2="25" stroke="#ffd966" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="33" y1="33" x2="25" y2="25" stroke="#ffd966" stroke-width="2.8" stroke-linecap="round"/>
+  </svg>
+</div>
+<div id="nametags"></div>
+<div id="debugOverlay">debug loading…</div>
+
+<div id="settingsPanel" class="hidden">
+  <div id="settingsBox">
+    <h1>Ministry of Personal Preferences</h1>
+    <p class="joke">Settings menu. Now with 50% more coconuts than the last one. Nobody expects a rebindable key.</p>
+
+    <div class="settings-col">
+      <h2>Player Settings</h2>
+
+      <label class="srow">Mouse Sensitivity
+        <input type="range" id="setSens" min="0.3" max="3" step="0.05" value="1">
+        <span id="setSensVal">1.00</span>
+      </label>
+
+      <label class="srow">Field of View <span class="joke-inline">("It's just a flesh wound")</span>
+        <input type="range" id="setFov" min="70" max="130" step="1" value="110">
+        <span id="setFovVal">110°</span>
+      </label>
+
+      <h3>Keybinds <span class="joke-inline">— he's not dead, he's rebinding</span></h3>
+      <div id="keybindList"></div>
+
+      <h3>Debug Overlay <span class="joke-inline">— bring out your FPS counter</span></h3>
+      <div id="overlayChecks"></div>
+    </div>
+
+    <div class="settings-col" id="hostSettingsCol">
+      <h2>Host Settings <span class="joke-inline">— the Spanish Inquisition of match rules</span></h2>
+      <p class="joke small">Nobody expects these to change mid-match. And yet.</p>
+
+      <label class="srow">Match Length
+        <input type="range" id="setMatchLen" min="60" max="1200" step="30" value="600">
+        <span id="setMatchLenVal">10:00</span>
+      </label>
+
+      <label class="srow">Spatula Force
+        <input type="range" id="setSpatMult" min="0.25" max="3" step="0.05" value="1">
+        <span id="setSpatMultVal">1.00×</span>
+      </label>
+
+      <label class="srow">Blunderbuss Force
+        <input type="range" id="setBBMult" min="0.25" max="3" step="0.05" value="1">
+        <span id="setBBMultVal">1.00×</span>
+      </label>
+
+      <label class="srow">Musket Force
+        <input type="range" id="setMuMult" min="0.25" max="3" step="0.05" value="1">
+        <span id="setMuMultVal">1.00×</span>
+      </label>
+
+      <label class="srow">Gravity <span class="joke-inline">— now with 0% swallow-based physics</span>
+        <input type="range" id="setGravity" min="0.4" max="2" step="0.05" value="1">
+        <span id="setGravityVal">1.00×</span>
+      </label>
+
+      <label class="crow"><input type="checkbox" id="setWeaponsEnabled" checked> Weapon Spawns Enabled</label>
+    </div>
+
+    <div class="settings-col" id="hostControlsCol">
+      <h2>Ministry of Live Adjustments <span class="joke-inline">— for those in charge</span></h2>
+      <p class="joke small">And now for something completely different.</p>
+
+      <label class="srow">Bot Count <span class="joke-inline">— reinforcements, on demand</span>
+        <input type="range" id="setBotCount" min="0" max="5" step="1" value="5">
+        <span id="setBotCountVal">5</span>
+      </label>
+
+      <button id="spawnSheepBtn" class="side-button">Spawn Sheep Now <span class="joke-inline">— nobody expects it</span></button>
+    </div>
+
+    <button id="settingsCloseBtn">Close (Tab) — Run Away! Run Away!</button>
+  </div>
+</div>
+
+<!-- No physics library needed — custom physics + Babylon ray-picking for collision -->
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script src="https://cdn.babylonjs.com/materialsLibrary/babylonjs.materials.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════
+//  CONSTANTS
+// ═══════════════════════════════════════════════════════
+const WALK      = 5.2
+const SPRINT    = 11.4
+const JUMP_V    = 11.5
+const GRAVITY   = 26        // positive; subtracted from vy each second
+const ARENA     = 40
+const MATCH_S   = 600
+const ATK_RANGE = 3.4
+const ATK_ARC   = 0.40      // min forward dot-product to register a hit
+const ATK_DUR   = 0.22
+const ATK_CD    = 0.55
+const BLK_COS   = Math.cos(Math.PI / 4 * 1.25)  // 56° block cone (+25% angle)
+const LAUNCH_F  = 28
+const RECV_SPD  = 0.85      // ragdoll recovery speed threshold
+const CAP_HH    = 0.50      // capsule cylinder half-height
+const CAP_R     = 0.42      // capsule radius
+const HALF_H    = CAP_HH + CAP_R   // 0.92 — center-to-bottom offset
+const AIR_CTL   = 0.38
+const BOUND     = ARENA / 2 - 0.7  // inner arena boundary (arena 1)
+
+// ── Arena 2 — shares arena 1's north wall (z=ARENA/2=20). Same width
+// (40), double the floor area (40×80). Only reachable by clearing the
+// shared wall's top from height — it has real 3D collision (see
+// buildArena), so anyone above it simply isn't touching it anymore.
+const ARENA2_LEN = 80
+const ARENA2_Z0  = ARENA / 2             // 20 — shared wall's centerline
+const ARENA2_Z1  = ARENA2_Z0 + ARENA2_LEN // 100 — arena 2's far wall centerline
+const BOUND2_Z   = ARENA2_Z1 - 0.7        // 99.3 — arena 2's inner far boundary
+
+// ── Arena 3 — a partially-covered basement underneath arenas 1+2,
+// reached via a branch ramp off the tunnel. Same LENGTH as the combined
+// arena 1+2 footprint (120, z:-20→100) but double the WIDTH (40→80,
+// added entirely to the east, so x:-20→100) — a square 120×120 footprint
+// rather than the current 40×120 rectangle. The west edge lines up with
+// the existing west wall; the existing arena floor (x:-20→20 only) acts
+// as a partial roof, leaving the eastern two-thirds open to the sky.
+// Wall height AND the vertical drop from the current floor are both
+// 2/3 of the existing wall height (18, matching `WH` inside buildArena)
+// → 12, so the walls run flush from the new floor straight up to the
+// underside of the current one, no gap. Reached ONLY via the tunnel
+// branch ramp — there's no ramp back up, so a player who falls/is
+// launched in has to walk to the branch ramp to get back out (or get
+// launched back over a wall, which is easy given none of arena 3's own
+// walls are especially tall).
+const ARENA3_LEN = ARENA2_Z1 - (-ARENA/2)         // 120 — full combined arena 1+2 length, z:-20→100
+const ARENA3_X0  = -ARENA/2                       // -20 — west edge, flush with the existing west wall
+const ARENA3_X1  = ARENA3_X0 + ARENA3_LEN         // 100 — east edge (total width = length = square footprint)
+const ARENA3_H   = (2/3) * 18                     // 12 — wall height AND floor depth below y=0
+const ARENA3_Y   = -ARENA3_H                      // -12 — arena 3's floor height
+const BOUND3     = ARENA3_X1 - 0.7                // 99.3 — arena 3's own outer east boundary
+
+// ── Blunderbuss ──────────────────────────────────────────
+const BB_SPAWN     = [0, 10.5, 0]   // atop the apex platform (top surface ≈ y10)
+const BB_PICKUP_R  = 1.4
+const BB_PELLETS   = 10
+const BB_RANGE     = 15
+const BB_ARC_COS   = 0.82           // ≈35° half-angle spread cone
+const BB_RELOAD    = 2.0            // seconds between shots
+const BB_MIN_MULT  = 0.2            // launch force at 1/10 pellets landed
+const BB_MAX_MULT  = 2.0            // launch force at 10/10 pellets landed
+const BB_TRACER_LIFE   = 0.12       // seconds a pellet tracer stays visible
+const BB_BURST_LIFE    = 0.22       // seconds a contact flare stays visible
+const BB_TRACER_JITTER = 0.28       // radians of random per-pellet fan-out
+
+// ── Musket ────────────────────────────────────────────────
+// Spawns on one of level 3's corner platforms (picked once at match start).
+const MU_SPAWNS = [
+  [-14, 17.1, -14], [14, 17.1, -14],
+  [-14, 17.1,  14], [14, 17.1,  14],
+]
+const MU_PICKUP_R   = 1.4
+const MU_RANGE       = 65           // comfortably exceeds the map's max possible distance (~59m diagonal+vertical)
+const MU_ARC_COS     = 0.98         // widened from 0.995 — more forgiving at long range, still far tighter than the blunderbuss's 0.82
+const MU_RELOAD      = 2.5          // seconds between shots (was 3.5)
+const MU_LAUNCH_MULT = 1.5          // fixed force, not pellet-count-scaled like the blunderbuss
+
+// ── Sheep ─────────────────────────────────────────────────
+// A random ground-floor hazard. Runs a straight line, explodes on contact.
+const SHEEP_MIN_INTERVAL = 30       // seconds between appearances (min)
+const SHEEP_MAX_INTERVAL = 30       // seconds between appearances (max) — fixed 30s interval
+const SHEEP_SPEED        = 6.5      // units/sec
+const SHEEP_Y             = 1.5      // ground-floor body height
+const SHEEP_CONTACT_R    = 1.3      // contact radius that triggers detonation
+const SHEEP_EXPLOSION_R  = 6.0      // doubled from 3.0 (was ≈ a corner platform's footprint)
+const SHEEP_LAUNCH_MULT  = 4 * BB_MAX_MULT   // "4x a (full-force) blunderbuss launch"
+
+// ── Cannon ────────────────────────────────────────────────
+// Ground level, far (north) end of arena 2, centered, away from the
+// shared wall (see §7 of the handoff doc — arena 2 runs z: 20→100).
+// cannon.py is a "standing reference" height (≈ a grounded capsule's
+// center, HALF_H above the true floor) — the same convention BB_SPAWN/
+// MU_SPAWNS already use. CANNON_CARRIAGE_Y_OFFSET shifts the rendered
+// carriage back down from that reference to the actual floor.
+const CANNON_SPAWN        = [3, 1.0, 92]   // moved 3m to the right (+X — see chat note on which "right" this assumes)
+const CANNON_CARRIAGE_Y_OFFSET = -1.0
+const CANNON_MOUNT_R      = 1.0            // "a foot or less", generously interpreted
+const CANNON_SENS_MULT    = 1/8            // mouse aim sensitivity while mounted, fire mode
+const CANNON_KEY_RATE     = 1.2            // rad/sec, WASD aim rate in fire mode
+const CANNON_PITCH_MIN    = -1.30          // same full-range clamp as the normal camera
+const CANNON_PITCH_MAX    =  1.30
+const CANNON_RELOAD       = 5.0            // seconds; ticks down only while mounted
+const CANNON_RANGE        = 70             // comfortably exceeds MU_RANGE
+const CANNON_AOE_R        = SHEEP_EXPLOSION_R * 2   // "double the sheep's AOE"
+const CANNON_DIRECT_MULT_BASE  = BB_MAX_MULT * 2    // "2x the current blunderbuss launch"
+const CANNON_SPLASH_MULT_BASE  = 1                  // "equivalent to whatever the current spatula launch is"
+const CANNON_BALL_SPEED   = 58.5           // units/sec, initial projectile speed (45 × 1.3)
+const CANNON_BALL_GRAVITY = 6              // units/sec² — a fraction of the real GRAVITY (26), just
+                                            // enough for a visible arc without requiring real leading/aiming
+const CANNON_BALL_R       = 0.28           // projectile visual radius + hit-check radius
+const CANNON_TOW_SPEED_MULT = 1/3          // move-speed multiplier while towing
+const CANNON_TOW_JUMP_MULT  = 1/4          // jump-power multiplier while towing (doubled from the original 1/8)
+const CANNON_TOW_TRAIL_DIST = 1.35         // how far behind the player the carriage trails while towed
+
+const BOT_NAMES = ['Spudnik','Russet','Hash McGee','Tater Tot','Starchy']
+const BOT_COLS  = [
+  [0.90,0.30,0.28],[0.28,0.58,0.92],[0.30,0.78,0.38],
+  [0.70,0.32,0.90],[0.96,0.64,0.18],
+]
+const SPAWNS = [
+  [0,2,-12], [-8,2,-8], [8,2,-8], [-8,2,8], [8,2,8], [0,2,12]
+]
+
+
+// ═══════════════════════════════════════════════════════
+//  MUSIC — shuffled playlist, starts on first click
+// ═══════════════════════════════════════════════════════
+const TRACKS = [
+  "track1.mp3",
+  "track2.mp3",
+  "track3.mp3",
+]
+
+// Fisher-Yates shuffle so we never play the same order twice
+function shuffledOrder() {
+  const idx = [0,1,2]
+  for (let i = idx.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [idx[i], idx[j]] = [idx[j], idx[i]]
+  }
+  return idx
+}
+
+const bgm       = new Audio()
+bgm.volume      = 0.35
+let playlist    = shuffledOrder()
+let trackCursor = 0
+
+function playNextTrack() {
+  if (trackCursor >= playlist.length) {
+    playlist    = shuffledOrder()  // reshuffle when the list is exhausted
+    trackCursor = 0
+  }
+  bgm.src = TRACKS[playlist[trackCursor++]]
+  bgm.play().catch(() => {})
+}
+
+bgm.addEventListener('ended', playNextTrack)
+
+function startMusic() { if (bgm.paused) playNextTrack() }
+
+// ═══════════════════════════════════════════════════════
+//  BABYLON SCENE
+// ═══════════════════════════════════════════════════════
+const canvas = document.getElementById('c')
+const engine = new BABYLON.Engine(canvas, true, { antialias: true })
+const scene  = new BABYLON.Scene(engine)
+scene.clearColor = new BABYLON.Color4(0.48, 0.58, 0.68, 1)
+
+const camera = new BABYLON.UniversalCamera('cam', new BABYLON.Vector3(0, 2, -5), scene)
+camera.fov   = 110 * Math.PI / 180
+camera.minZ  = 0.1
+camera.maxZ  = 300
+
+const hemi = new BABYLON.HemisphericLight('h', new BABYLON.Vector3(0,1,0), scene)
+hemi.intensity   = 0.80
+hemi.diffuse     = new BABYLON.Color3(1, 0.97, 0.90)
+hemi.groundColor = new BABYLON.Color3(0.22, 0.22, 0.30)
+
+const sun = new BABYLON.DirectionalLight('sun', new BABYLON.Vector3(-0.5,-1,-0.4), scene)
+sun.intensity = 0.42
+
+// ═══════════════════════════════════════════════════════
+//  MULTIPLAYER NETWORKING
+//  Client-authoritative relay: each client simulates the
+//  slots it "owns" (its own player, plus any bot slots if
+//  it is the host) and broadcasts state over a WebSocket.
+//  Every other client just mirrors whatever state arrives.
+// ═══════════════════════════════════════════════════════
+const Net = {
+  ws: null,
+  mySlot: null,
+  isHost: false,
+  ready: false,          // true once we've been assigned a slot
+  roster: {},             // slot -> { name, connected, isBot }
+  remote: {},              // slot -> latest state packet from its owner
+  onRoster: null,
+  onMatchStart: null,
+  onMatchTick: null,
+  onMatchEnd: null,
+  onHit: null,
+  onWeaponPickup: null,
+  onWeaponReturn: null,
+  onShotFX: null,
+  onHostSettings: null,
+  onSheepState: null,
+  onSheepExplode: null,
+  onCannonState: null,
+  onCannonExplode: null,
+  onCannonFired: null,
+
+  connect() {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws'
+    const url   = `${proto}://${location.host}/ws`
+    const ws = new WebSocket(url)
+    this.ws = ws
+    ws.addEventListener('open', () => {})
+    ws.addEventListener('close', () => {
+      this.ready = false
+      setLobbyMessage('DISCONNECTED', "This is an ex-connection. Refresh to rejoin.")
+    })
+    ws.addEventListener('error', () => {})
+    ws.addEventListener('message', (ev) => {
+      let msg
+      try { msg = JSON.parse(ev.data) } catch (e) { return }
+      this._handle(msg)
+    })
+  },
+
+  _handle(msg) {
+    switch (msg.type) {
+      case 'welcome':
+        this.mySlot = msg.slot
+        this.isHost = msg.isHost
+        this.ready  = true
+        break
+      case 'full':
+        setLobbyMessage('LOBBY FULL', "This parlour is fully booked — six potatoes, no more, no less.\nTry again later.")
+        break
+      case 'roster':
+        this.roster = msg.slots
+        this.isHost = !!(this.roster[this.mySlot] && this.roster[this.mySlot].isHost)
+        if (this.onRoster) this.onRoster()
+        break
+      case 'state':
+        this.remote[msg.slot] = msg
+        break
+      case 'hit':
+        if (this.onHit) this.onHit(msg)
+        break
+      case 'matchStart':
+        if (this.onMatchStart) this.onMatchStart(msg.cornerIdx)
+        break
+      case 'matchTick':
+        if (this.onMatchTick) this.onMatchTick(msg.matchTime)
+        break
+      case 'matchEnd':
+        if (this.onMatchEnd) this.onMatchEnd(msg)
+        break
+      case 'weaponPickup':
+        if (this.onWeaponPickup) this.onWeaponPickup(msg.weapon, msg.slot)
+        break
+      case 'weaponReturn':
+        if (this.onWeaponReturn) this.onWeaponReturn(msg.weapon)
+        break
+      case 'shotFX':
+        if (this.onShotFX) this.onShotFX(msg)
+        break
+      case 'hostSettings':
+        if (this.onHostSettings) this.onHostSettings(msg.settings)
+        break
+      case 'sheepState':
+        if (this.onSheepState) this.onSheepState(msg)
+        break
+      case 'sheepExplode':
+        if (this.onSheepExplode) this.onSheepExplode(msg)
+        break
+      case 'cannonState':
+        if (this.onCannonState) this.onCannonState(msg)
+        break
+      case 'cannonExplode':
+        if (this.onCannonExplode) this.onCannonExplode(msg)
+        break
+      case 'cannonFired':
+        if (this.onCannonFired) this.onCannonFired(msg)
+        break
+    }
+  },
+
+  send(obj) {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(obj))
+  },
+
+  sendState(slot, p) {
+    this.send({
+      type:'state', slot,
+      px:p.px, py:p.py, pz:p.pz,
+      vx:p.vx, vy:p.vy, vz:p.vz,
+      rx:p.rx, ry:p.ry, rz:p.rz,
+      yaw:p.isPlayer?plYaw:p.yaw, pitch:p.isPlayer?plPitch:p.pitch,
+      isRagdoll:p.isRagdoll, isAttacking:p.isAttacking, isBlocking:p.isBlocking,
+      blockSide:p.blockSide, launches:p.launches, name:p.name,
+      hasBlunderbuss:p.hasBlunderbuss, activeWeapon:p.activeWeapon, bbReload:p.bbReload,
+    })
+  },
+  sendHit(targetSlot, v, weapon) {
+    this.send({ type:'hit', targetSlot, vx:v.vx, vy:v.vy, vz:v.vz, avx:v.avx, avy:v.avy, avz:v.avz, weapon })
+  },
+  sendMatchStart(cornerIdx) { this.send({ type:'matchStart', cornerIdx }) },
+  sendMatchTick(t) { this.send({ type:'matchTick', matchTime:t }) },
+  sendMatchEnd(o)  { this.send({ type:'matchEnd', ...o }) },
+  sendWeaponPickupRequest(weapon) { this.send({ type:'weaponPickupRequest', weapon }) },
+  sendWeaponReturn(weapon)     { this.send({ type:'weaponReturn', weapon }) },
+  sendShotFX(weapon, muzzle, aimYaw, aimPitch, targetSlot, hits) {
+    this.send({ type:'shotFX', weapon, mx:muzzle.x, my:muzzle.y, mz:muzzle.z, aimYaw, aimPitch, targetSlot, hits })
+  },
+  sendHostSettings(settingsObj) { this.send({ type:'hostSettings', settings: settingsObj }) },
+  sendSheepState(s) { this.send({ type:'sheepState', active:s.active, px:s.px, py:s.py, pz:s.pz, tx:s.tx, tz:s.tz }) },
+  sendSheepExplode(origin, affected) { this.send({ type:'sheepExplode', px:origin.px, py:origin.py, pz:origin.pz, affected }) },
+  sendCannonState(c) { this.send({ type:'cannonState', px:c.px, py:c.py, pz:c.pz, yaw:c.yaw, pitch:c.pitch, carriageYaw:c.carriageYaw, mode:c.mode, reload:c.reload }) },
+  sendCannonFired(muzzle, dir, ownerSlot) {
+    this.send({ type:'cannonFired', mx:muzzle.x, my:muzzle.y, mz:muzzle.z, dx:dir.x, dy:dir.y, dz:dir.z, ownerSlot })
+  },
+  sendCannonExplode(origin, impact, target, affected, ownerSlot, normal) {
+    this.send({ type:'cannonExplode', mx:origin.px, my:origin.py, mz:origin.pz, px:impact.px, py:impact.py, pz:impact.pz, target, affected, ownerSlot, nx:normal.x, ny:normal.y, nz:normal.z })
+  },
+}
+
+function setLobbyMessage(title, sub) {
+  const m = document.getElementById('msg')
+  const s = document.getElementById('sub')
+  if (m) { m.textContent = title;  m.style.display = 'block' }
+  if (s) { s.textContent = sub;    s.style.display = 'block' }
+}
+
+// ═══════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════
+const c3    = (r,g,b)   => new BABYLON.Color3(r,g,b)
+const len3  = v         => Math.sqrt(v.x*v.x + v.y*v.y + v.z*v.z)
+const norm3 = v         => { const l=len3(v); return l>0?{x:v.x/l,y:v.y/l,z:v.z/l}:{x:0,y:0,z:0} }
+const dot2  = (a,b)     => a.x*b.x + a.z*b.z
+const fwd   = yaw       => ({ x:Math.sin(yaw), y:0, z:Math.cos(yaw) })
+const dot3  = (a,b)     => a.x*b.x + a.y*b.y + a.z*b.z
+const fwd3  = (yaw, pitch) => { const cx=Math.cos(pitch); return { x:Math.sin(yaw)*cx, y:-Math.sin(pitch), z:Math.cos(yaw)*cx } }
+
+function mkMat(n, r, g, b, spec=0.08) {
+  const m = new BABYLON.StandardMaterial(n, scene)
+  m.diffuseColor  = c3(r,g,b)
+  m.specularColor = c3(spec, spec, spec)
+  return m
+}
+
+// ═══════════════════════════════════════════════════════
+//  MATERIALS
+// ═══════════════════════════════════════════════════════
+const matWall  = mkMat('wall', 0.88,0.88,0.88)
+const matBox   = mkMat('box',  0.28,0.28,0.28)
+const matRamp  = mkMat('ramp', 0.28,0.28,0.28)
+
+// Arena 3's west wall — a real photo (user-provided, like sheep-spawn.mp3
+// and sheep-bucket.png) centered on the wall, purely for comedic value.
+// Height matches the wall (12m) with the source image's own aspect ratio
+// preserved (573×389 px, ≈1.473:1) — width is derived from that ratio
+// below, not tiled or stretched to fill the whole 120m wall.
+const paradeWallTex = new BABYLON.Texture('parade-wall.png', scene)
+const matArena3West = new BABYLON.StandardMaterial('arena3West', scene)
+matArena3West.diffuseTexture = paradeWallTex
+matArena3West.specularColor = new BABYLON.Color3(0.05, 0.05, 0.05)
+
+const matSpat  = (() => {
+  const m = new BABYLON.StandardMaterial('spat', scene)
+  m.diffuseColor  = c3(0.84, 0.80, 0.52)
+  m.specularColor = c3(0.7, 0.7, 0.4)
+  m.specularPower = 52
+  return m
+})()
+const matFloor = (() => {
+  try {
+    const m = new BABYLON.GridMaterial('floor', scene)
+    m.gridRatio           = 2
+    m.majorUnitFrequency  = 5
+    m.minorUnitVisibility = 0.38
+    m.mainColor           = c3(0.80, 0.80, 0.80)
+    m.lineColor           = c3(0.95, 0.95, 0.95)
+    return m
+  } catch(e) { return mkMat('flr', 0.50, 0.50, 0.50) }
+})()
+
+// ═══════════════════════════════════════════════════════
+//  ARENA
+//  Box AABBs are used for horizontal capsule push-out.
+//  All static meshes are tagged isStatic for ray-picking.
+// ═══════════════════════════════════════════════════════
+const AABBS = []   // { minX, maxX, minY, maxY, minZ, maxZ }
+
+function staticBox(x, y, z, w, h, d, mat, collide=false, quat=null) {
+  const mesh = BABYLON.MeshBuilder.CreateBox('sb', {width:w, height:h, depth:d}, scene)
+  mesh.position.set(x, y, z)
+  if (quat) mesh.rotationQuaternion = quat
+  mesh.material  = mat
+  mesh.metadata  = { isStatic: true }
+  if (collide)
+    AABBS.push({ minX:x-w/2, maxX:x+w/2, minY:y-h/2, maxY:y+h/2, minZ:z-d/2, maxZ:z+d/2 })
+}
+
+function staticRamp(cx, cz, w, d, ang) {
+  // Place center so the low end sits flush with the floor
+  const cy = (d/2)*Math.sin(Math.abs(ang)) + 0.2*Math.cos(Math.abs(ang))
+  const q  = new BABYLON.Quaternion(Math.sin(ang/2), 0, 0, Math.cos(ang/2))
+  const mesh = BABYLON.MeshBuilder.CreateBox('rm', {width:w, height:0.4, depth:d}, scene)
+  mesh.position.set(cx, cy, cz)
+  mesh.rotationQuaternion = q
+  mesh.material  = matRamp
+  mesh.metadata  = { isStatic: true }
+  // Ramps are not in AABBS — Babylon ray-picking handles walking up the angled surface
+}
+
+function buildArena() {
+  const A=ARENA, H=A/2, WH=18
+
+  // Floor — thin box so both faces exist for ray-picking
+  const fl = BABYLON.MeshBuilder.CreateBox('flo', {width:A, height:0.2, depth:A}, scene)
+  fl.position.y = -0.1
+  fl.material   = matFloor
+  fl.metadata   = { isStatic: true }
+
+  // Perimeter walls. South/west are pure clamp-based (not in AABBS) —
+  // fine, since they're meant to be unconditionally solid. The shared
+  // north wall AND the east wall both get REAL 3D collision instead (see
+  // physicsStep) so players above their top are simply outside their
+  // bounds — no clamp involved, so there's no ambiguity about which side
+  // you're already on. East joined north in this revision: arena 3 now
+  // exists beyond/below it, so a launched player needs to be able to
+  // sail over it, same as the shared wall.
+  staticBox( 0,  WH/2,  H,  A,   WH, 1.2, matWall, true)
+  staticBox( 0,  WH/2, -H,  A,   WH, 1.2, matWall)
+  staticBox( H,  WH/2,  0,  1.2, WH, A,   matWall, true)
+  staticBox(-H,  WH/2,  0,  1.2, WH, A,   matWall)
+
+  // ── FIRST LEVEL ─────────────────────────────────────────
+  for (const [x,y,z,w,h,d] of [
+    [-10,1.5, -8, 4,3,4],  [ 10,1.0, -8, 4,2,4],
+    [-10,1.0,  8, 4,2,4],  [ 10,1.5,  8, 4,3,4],
+    [  0,1.0,  0, 5,2,5],  [ -5,2.5,-15, 3,5,3],
+    [  5,1.0, 15, 3,2,3],  [ 15,0.5, -5, 3,1,3],
+    [-15,0.5,  5, 3,1,3],  [  8,0.5,  0, 2,1,8],
+    [ -8,0.5,  0, 2,1,8],  [  0,3.5,  0, 2,1,2],
+    [ 16,0.5, 16, 2,1,2],  [-16,0.5,-16, 2,1,2],
+    [  0,0.5,-16, 6,1,2],  [  0,0.5, 16, 6,1,2],
+
+    // ── SECOND LEVEL (parkour only) ────────────────────────
+    // Corner platforms — top at 8 m, reachable by wall-jumping off the
+    // 3 m boxes or arena walls while airborne near them.
+    [-14, 7.5,-14, 5,1,5],  [ 14, 7.5,-14, 5,1,5],
+    [-14, 7.5, 14, 5,1,5],  [ 14, 7.5, 14, 5,1,5],
+
+    // Wall-side walkways — hug the perimeter, top at 8 m.
+    // Reached by wall-jumping the arena walls from a 3 m box or
+    // by chaining a jump off a corner platform.
+    [  0, 7.5, 17, 14,1, 3],  // N walkway
+    [  0, 7.5,-17, 14,1, 3],  // S walkway
+    [-17, 7.5,  0,  3,1,14],  // W walkway
+    [ 17, 7.5,  0,  3,1,14],  // E walkway
+
+    // Apex — top at 10 m, only reachable from the second-level
+    // platforms or via a jump from the tall pillar at (−5, 2.5, −15).
+    [  0, 9.5,  0,  6,1, 6],
+
+    // ── THIRD LEVEL (parkour only) — an inverted mirror of the second
+    // level: corners + walkways are now the HIGHEST points (top at 16.6 m,
+    // reached by chained wall-jumps up the arena walls, which already run
+    // the full 18 m height — same climbing method as level 2, just further).
+    [-14,16.1,-14, 5,1,5],  [ 14,16.1,-14, 5,1,5],
+    [-14,16.1, 14, 5,1,5],  [ 14,16.1, 14, 5,1,5],
+
+    [  0,16.1, 17, 14,1, 3],  // N walkway
+    [  0,16.1,-17, 14,1, 3],  // S walkway
+    [-17,16.1,  0,  3,1,14],  // W walkway
+    [ 17,16.1,  0,  3,1,14],  // E walkway
+
+    // Low central platform — top at 15.0 m, the lowest point of level 3
+    // (still well above the old apex at 10 m). Its underside sits at
+    // 14.0 m — a standing jump from the old apex peaks at ≈14.38 m, so
+    // this now overlaps slightly rather than just barely tapping it (see
+    // note below).
+    [  0,14.5,  0,  6,1, 6],
+  ]) staticBox(x, y, z, w, h, d, matBox, true)
+
+  const ra = 0.36
+  staticRamp( 13,  12, 6, 9, -ra)
+  staticRamp(-13, -12, 6, 9,  ra)
+  staticRamp(  0,  14, 9, 7,  ra)
+  staticRamp( 12, -13, 5, 7, -ra)
+
+  // Elevated ramps: N and S walkways (top at y=8) → apex (top at y=10)
+  // Horizontal span = 12.5 m, height gain = 2 m → angle ≈ 0.159 rad
+  // cy=8.8 places the low end flush with the walkway top surface
+  const rapAng = Math.atan(2 / 12.5)
+  const rapCy  = 8.8
+  const qN = new BABYLON.Quaternion(Math.sin( rapAng/2), 0, 0, Math.cos( rapAng/2))
+  const qS = new BABYLON.Quaternion(Math.sin(-rapAng/2), 0, 0, Math.cos(-rapAng/2))
+  staticBox(0, rapCy,  9.25, 4, 0.4, 12.5, matRamp, false, qN)
+  staticBox(0, rapCy, -9.25, 4, 0.4, 12.5, matRamp, false, qS)
+
+  // Elevated ramps: E and W walkways (top at y=16.6) → low central platform
+  // (top at y=15.0) — the "different set" from level 2's N/S pair.
+  // Horizontal span = 12.5 m, height LOSS = 1.6 m → angle ≈ 0.127 rad
+  const rap3Ang = Math.atan(1.6 / 12.5)
+  const rap3Cy  = 15.6
+  const qE = new BABYLON.Quaternion(0, 0, Math.sin( rap3Ang/2), Math.cos( rap3Ang/2))
+  const qW = new BABYLON.Quaternion(0, 0, Math.sin(-rap3Ang/2), Math.cos(-rap3Ang/2))
+  staticBox( 9.25, rap3Cy, 0, 12.5, 0.4, 4, matRamp, false, qE)
+  staticBox(-9.25, rap3Cy, 0, 12.5, 0.4, 4, matRamp, false, qW)
+
+  // ═══════════════════════════════════════════════════════
+  //  ARENA 2 — shares arena 1's north wall. Same width (40), double the
+  //  floor area (40×80). Only reachable by jumping off level 3's N walkway
+  //  (top 16.6) and clearing the shared wall's top (18) — see the height
+  //  check in physicsStep. For now, just the return route: a 3-segment
+  //  zigzag ramp climbing the shared wall's arena-2-facing side, which
+  //  also serves as the landing area for the jump-over.
+  const A2Z0 = ARENA2_Z0, A2Z1 = ARENA2_Z1, A2CZ = (A2Z0+A2Z1)/2
+
+  // Floor — split into segments instead of one slab, leaving two narrow
+  // gaps (at the underfloor tunnel's entrance/exit ramps below) where the
+  // full-width piece would otherwise seal the tunnel shut from above.
+  // Everywhere else it's one continuous piece, same as before.
+  const flo2 = (cz, len, x0, x1) => {
+    const w = x1 - x0
+    const b = BABYLON.MeshBuilder.CreateBox('flo2', { width:w, height:0.2, depth:len }, scene)
+    b.position.set((x0+x1)/2, -0.1, cz)
+    b.material = matFloor
+    b.metadata = { isStatic: true }
+  }
+  const TUN_X0 = -2.5, TUN_X1 = 2.5          // tunnel opening width (5 m)
+  const TUN_ENT_Z0 = 26, TUN_ENT_Z1 = 38     // entrance ramp footprint (12 m run)
+  const TUN_EXIT_Z0 = 84, TUN_EXIT_Z1 = 96   // exit ramp footprint (12 m run)
+  flo2((A2Z0+TUN_ENT_Z0)/2, TUN_ENT_Z0-A2Z0, -H, H)                          // z: 20 → 26, full width
+  flo2((TUN_ENT_Z0+TUN_ENT_Z1)/2, TUN_ENT_Z1-TUN_ENT_Z0, -H, TUN_X0)         // entrance gap, west side
+  flo2((TUN_ENT_Z0+TUN_ENT_Z1)/2, TUN_ENT_Z1-TUN_ENT_Z0, TUN_X1, H)          // entrance gap, east side
+  flo2((TUN_ENT_Z1+TUN_EXIT_Z0)/2, TUN_EXIT_Z0-TUN_ENT_Z1, -H, H)            // z: 38 → 84, full width (tunnel roof)
+  flo2((TUN_EXIT_Z0+TUN_EXIT_Z1)/2, TUN_EXIT_Z1-TUN_EXIT_Z0, -H, TUN_X0)     // exit gap, west side
+  flo2((TUN_EXIT_Z0+TUN_EXIT_Z1)/2, TUN_EXIT_Z1-TUN_EXIT_Z0, TUN_X1, H)      // exit gap, east side
+  flo2((TUN_EXIT_Z1+A2Z1)/2, A2Z1-TUN_EXIT_Z1, -H, H)                        // z: 96 → 100, full width
+
+  // Arena 2's own perimeter — the south side is arena 1's existing north
+  // wall (z=H), reused as-is, not duplicated.
+  staticBox(0, WH/2, A2Z1, A, WH, 1.2, matWall)                    // far (north) wall
+  staticBox( H, WH/2, A2CZ, 1.2, WH, ARENA2_LEN, matWall, true)   // east wall — real 3D collision, same reason as arena 1's
+  staticBox(-H, WH/2, A2CZ, 1.2, WH, ARENA2_LEN, matWall)          // west wall
+
+  // Underfloor tunnel — a fast lengthwise shortcut, not a hazard: entrance
+  // ramp near the shared wall's base (just past the zigzag ramp's own
+  // footprint so the two don't overlap), running the length of arena 2,
+  // and an exit ramp surfacing behind the cannon (its north/back side,
+  // away from the fight — the cannon's own mesh has no real collision,
+  // so surfacing right under its resting trail is harmless, not a clip
+  // bug).
+  //
+  // Depth is 5 m, not the original 3 m — 3 m left too little headroom
+  // between the corridor floor and the roof above it, and a known,
+  // deliberately-left-alone engine quirk (touching the underside of any
+  // box/floor pops you through to its TOP instead of stopping you) was
+  // firing right at the ramp-to-corridor threshold, bouncing players back
+  // to the surface the instant they ducked under the roof. This isn't a
+  // fix to that quirk — it's just enough extra clearance (4.8 m from
+  // floor to roof) that a standing potato's head never gets close enough
+  // to trigger it. Ramp run went from 8 m to 12 m to compensate, keeping
+  // the grade close to the original ≈20.6° (arena 1's own `ra=0.36`
+  // ramps) rather than turning the ramp itself into a steep new hazard.
+  const TUN_Y = -5            // tunnel floor height
+  const tunRun = TUN_ENT_Z1 - TUN_ENT_Z0   // horizontal run (12 m)
+  const tunAng = Math.atan(-TUN_Y / tunRun)   // ≈0.395 rad (≈22.6°)
+  // A box tilted by tunAng only spans run·cos(tunAng) horizontally if its
+  // own depth is set to `run` — that's the actual bug: at this angle,
+  // cos(tunAng)≈0.923, so a depth-12 box only covered ~11.1 m of the 12 m
+  // gap, leaving the ramp's lower edge about 0.4 m short of the tunnel
+  // floor — a real physical gap at the seam, not a clamp issue. Sizing
+  // the box by the true SLOPE length (hypotenuse of run & rise) instead
+  // of the flat run makes it land exactly on both endpoints. The much
+  // shallower zigzag ramp elsewhere has this same simplification, but at
+  // ~9.5° the resulting gap is under a centimeter — negligible there,
+  // not worth touching; at this tunnel's steeper ~22.6° it was 0.4 m.
+  const tunSlopeLen = Math.hypot(tunRun, -TUN_Y)   // 13 m
+  const qTunDown = new BABYLON.Quaternion(Math.sin( tunAng/2), 0, 0, Math.cos( tunAng/2))  // +Z end down
+  const qTunUp   = new BABYLON.Quaternion(Math.sin(-tunAng/2), 0, 0, Math.cos(-tunAng/2))  // +Z end up
+
+  // Entrance ramp: surface (z=26, y=0) down to tunnel floor (z=38, y=-5).
+  // The -0.2·cos(angle) correction (same trick the zigzag ramp uses) keeps
+  // the ramp's TOP surface flush with 0 and -5, not just its centerline.
+  const tunRampCy = TUN_Y/2 - 0.2*Math.cos(tunAng)
+  staticBox(0, tunRampCy, (TUN_ENT_Z0+TUN_ENT_Z1)/2, TUN_X1-TUN_X0, 0.4, tunSlopeLen, matRamp, false, qTunDown)
+  // Exit ramp: tunnel floor (z=84, y=-5) up to surface (z=96, y=0)
+  staticBox(0, tunRampCy, (TUN_EXIT_Z0+TUN_EXIT_Z1)/2, TUN_X1-TUN_X0, 0.4, tunSlopeLen, matRamp, false, qTunUp)
+  // Corridor floor, connecting the two ramps. Reverted back to a thin
+  // slab (matching the rest of the arena's floors) rather than the
+  // thick "walkway-style" box tried previously — that change also
+  // quietly registered this floor in AABBS (collide=true), which the
+  // main arena floor and the ramps themselves deliberately never do.
+  // AABBS is for platforms with genuinely exposed edges you can bump
+  // into sideways in open air; a flat floor feeding directly into ramps
+  // on both ends isn't that, and giving it horizontal collision logic
+  // it doesn't need is a real candidate for exactly this kind of
+  // seam-adjacent weirdness — a spurious sideways nudge right where the
+  // ramp's raycast-only surface hands off to this box's AABB-checked
+  // one, at the one spot where the two different collision systems
+  // border each other. Back to collide=false to remove that entirely.
+  staticBox(0, TUN_Y-0.1, (TUN_ENT_Z1+TUN_EXIT_Z0)/2, TUN_X1-TUN_X0, 0.2, TUN_EXIT_Z0-TUN_ENT_Z1, matFloor, false)
+  // Side walls — simple straight walls the full tunnel length; they bound
+  // both ramps and the flat corridor without needing to follow the slope.
+  // Top sits slightly BELOW the surface (not exactly flush at y=0) so it
+  // doesn't z-fight/visually flicker against the main floor above it;
+  // bottom clears the tunnel floor with a little margin.
+  const TUN_WALL_LEN = TUN_EXIT_Z1 - TUN_ENT_Z0
+  const TUN_WALL_CZ  = (TUN_ENT_Z0 + TUN_EXIT_Z1) / 2
+  const TUN_WALL_BOT = TUN_Y - 0.5, TUN_WALL_TOP = -0.15
+  const TUN_WALL_H   = TUN_WALL_TOP - TUN_WALL_BOT
+  staticBox(TUN_X0, (TUN_WALL_BOT+TUN_WALL_TOP)/2, TUN_WALL_CZ, 0.4, TUN_WALL_H, TUN_WALL_LEN, matWall, true)   // west wall
+  // East wall — split in two, leaving a gap at the middle for the arena 3
+  // branch ramp (see the ARENA 3 section below) instead of one solid run.
+  const BR_Z0 = TUN_WALL_CZ - 2.5, BR_Z1 = TUN_WALL_CZ + 2.5   // 58.5–63.5, centered on the tunnel's own middle
+  staticBox(TUN_X1, (TUN_WALL_BOT+TUN_WALL_TOP)/2, (TUN_ENT_Z0+BR_Z0)/2, 0.4, TUN_WALL_H, BR_Z0-TUN_ENT_Z0, matWall, true)
+  staticBox(TUN_X1, (TUN_WALL_BOT+TUN_WALL_TOP)/2, (BR_Z1+TUN_EXIT_Z1)/2, 0.4, TUN_WALL_H, TUN_EXIT_Z1-BR_Z1, matWall, true)
+
+  // Zigzag ramp — 3 flights of 6 m each (0→6→12→18), hugging the shared
+  // wall's arena-2 face at z=22, with small turn platforms at each switchback.
+  const zAng = Math.atan(6 / 36)
+  const zCy1 = 3  - 0.2*Math.cos(zAng)
+  const zCy2 = 9  - 0.2*Math.cos(zAng)
+  const zCy3 = 15 - 0.2*Math.cos(zAng)
+  const qZP = new BABYLON.Quaternion(0, 0, Math.sin( zAng/2), Math.cos( zAng/2))  // low at −X, high at +X
+  const qZN = new BABYLON.Quaternion(0, 0, Math.sin(-zAng/2), Math.cos(-zAng/2)) // low at +X, high at −X
+  staticBox(0, zCy1, 22, 36, 0.4, 4, matRamp, false, qZP)   // flight 1: (−18,0) → (18,6)
+  staticBox(0, zCy2, 22, 36, 0.4, 4, matRamp, false, qZN)   // flight 2: (18,6) → (−18,12)
+  staticBox(0, zCy3, 22, 36, 0.4, 4, matRamp, false, qZP)   // flight 3: (−18,12) → (18,18)
+
+  // Turn platforms at each switchback, plus the final landing at the
+  // shared wall's own top height — a stable spot to launch back over.
+  staticBox( 18, 5.5,  22, 4,1,4, matBox, true)   // top = 6
+  staticBox(-18, 11.5, 22, 4,1,4, matBox, true)   // top = 12
+  staticBox( 18, 17.5, 22, 4,1,4, matBox, true)   // top = 18 — wall-top height
+
+  // Perimeter walkways — thin platforms along the INSIDE top edge of
+  // arena 2's own three walls (east, west, far/north), excluding the
+  // shared wall (which already has its own zigzag-ramp landing at this
+  // same height). Width is half the zigzag ramp's own 4 m walking width
+  // (so 2 m), flush with the walls' 18 m top.
+  const A2WALK_W = 2
+  const A2WALK_Y = WH - 0.5                       // 17.5 — top flush with the wall (18)
+  const A2WALK_IN = H - 1.2/2 - A2WALK_W/2        // outer edge sits flush against the wall's inner face
+  staticBox( A2WALK_IN, A2WALK_Y, A2CZ, A2WALK_W, 1, ARENA2_LEN, matBox, true)   // east walkway
+  staticBox(-A2WALK_IN, A2WALK_Y, A2CZ, A2WALK_W, 1, ARENA2_LEN, matBox, true)   // west walkway
+  staticBox(0, A2WALK_Y, A2Z1 - 1.2/2 - A2WALK_W/2, A, 1, A2WALK_W, matBox, true) // far (north) walkway
+
+  // ═══════════════════════════════════════════════════════
+  //  ARENA 3 — partially-covered basement below arenas 1+2, reached only
+  //  via the tunnel branch ramp (see below). Square 120×120 footprint:
+  //  same length as the combined arena 1+2 (z:-20→100), double the
+  //  current width added entirely to the east (x:-20→100). The existing
+  //  arena floor (x:-20→20 only) is already the partial roof — no new
+  //  geometry needed for that part, it's just reused as-is, holes and
+  //  all (the tunnel's own ramp openings show through from below too).
+  // ═══════════════════════════════════════════════════════
+  const A3_CX = (ARENA3_X0+ARENA3_X1)/2          // 40 — midpoint of the new width
+  const A3_CZ = (-H + A2Z1) / 2                  // 40 — midpoint of the full 120 length, z:-20→100
+  const A3_W  = ARENA3_X1 - ARENA3_X0            // 120
+  const A3_LEN = ARENA3_LEN                      // 120 — same global constant used for the boundary math above
+
+  staticBox(A3_CX, ARENA3_Y-0.5, A3_CZ, A3_W, 1, A3_LEN, matFloor)         // floor
+  staticBox(A3_CX, ARENA3_Y/2, -H,   A3_W, ARENA3_H, 1.2, matWall)        // south wall (arena 1's south edge, widened)
+  staticBox(A3_CX, ARENA3_Y/2, A2Z1, A3_W, ARENA3_H, 1.2, matWall)        // north wall (arena 2's far edge, widened)
+  // West wall — split into three: two plain segments plus a centered
+  // section carrying the parade photo, matched to the wall's own height
+  // (12m) with the source image's real aspect ratio (573×389) preserved,
+  // not stretched or tiled across the whole 120m wall.
+  const PARADE_W = ARENA3_H * (573/389)          // ≈17.68 — width at 12m height, aspect-correct
+  const PARADE_Z0 = A3_CZ - PARADE_W/2, PARADE_Z1 = A3_CZ + PARADE_W/2
+  staticBox(ARENA3_X0, ARENA3_Y/2, (-H+PARADE_Z0)/2, 1.2, ARENA3_H, PARADE_Z0-(-H), matWall)         // west wall, south of the photo
+  staticBox(ARENA3_X0, ARENA3_Y/2, A3_CZ, 1.2, ARENA3_H, PARADE_W, matArena3West)                     // west wall, the photo itself
+  staticBox(ARENA3_X0, ARENA3_Y/2, (PARADE_Z1+A2Z1)/2, 1.2, ARENA3_H, A2Z1-PARADE_Z1, matWall)        // west wall, north of the photo
+  staticBox(ARENA3_X1, ARENA3_Y/2, A3_CZ, 1.2, ARENA3_H, A3_LEN, matWall) // east wall (arena 3's own outer limit)
+
+  // Branch ramp — descends from the tunnel floor (x=2.5, y=-5) east and
+  // down to arena 3's floor (y=-12), through the gap left in the
+  // tunnel's east wall above. Same grade as the tunnel's own ramps
+  // (reuses tunAng) for visual/feel consistency, per instruction.
+  const BR_RISE = TUN_Y - ARENA3_Y             // 7 — tunnel floor to arena-3 floor
+  const BR_RUN  = BR_RISE / Math.tan(tunAng)   // ≈16.8, same grade as the tunnel's N/S ramps
+  const BR_SLOPE_LEN = Math.hypot(BR_RUN, BR_RISE)
+  const BR_X0 = TUN_X1, BR_X1 = BR_X0 + BR_RUN
+  const BR_CY = (TUN_Y+ARENA3_Y)/2 - 0.2*Math.cos(tunAng)   // same flush-correction trick as the other ramps
+  // Rotation around Z this time (climbing along X, not Z) — sign verified
+  // numerically beforehand: NEGATIVE angle puts the local -X end (near,
+  // tunnel side) UP and local +X end (far, arena-3 side) DOWN.
+  const qBranch = new BABYLON.Quaternion(0, 0, Math.sin(-tunAng/2), Math.cos(-tunAng/2))
+  staticBox((BR_X0+BR_X1)/2, BR_CY, TUN_WALL_CZ, BR_SLOPE_LEN, 0.4, BR_Z1-BR_Z0, matRamp, false, qBranch)
+}
+
+// ═══════════════════════════════════════════════════════
+//  POTATO FACTORY
+// ═══════════════════════════════════════════════════════
+
+// Shared potato skin texture embedded as base64 — works fully offline
+const POTATO_TEX_SRC = "data:image/png;base64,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"
+const potatoTex = new BABYLON.Texture(POTATO_TEX_SRC, scene, false, false,
+  BABYLON.Texture.TRILINEAR_SAMPLINGMODE)
+potatoTex.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE
+potatoTex.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE
+
+const potatoes = []
+let bbHolder = null   // slot index currently holding the blunderbuss, or null if it's at spawn
+let muHolder = null   // slot index currently holding the musket, or null if it's at spawn
+let muSpawnIdx = 0    // which of the 4 level-3 corners the musket spawns at (host-chosen at match start)
+
+// ── Cannon — driven by whoever's currently mounted (cannonHolder), same
+// pickup/return arbitration as the guns, but continuous state (aim +
+// position while towed) instead of a one-shot claim. Non-mounted clients
+// only ever mirror whatever the mounted client last broadcast.
+let cannonHolder = null
+let cannon = {
+  px: CANNON_SPAWN[0], py: CANNON_SPAWN[1], pz: CANNON_SPAWN[2],
+  yaw: Math.PI, pitch: 0,   // aim direction — faces south (-z) at spawn, back into arena 2
+  // The carriage's OWN facing, separate from the barrel's aim — only
+  // changes while being towed, never while aiming (see §7: "carriage
+  // stays visually fixed, doesn't rotate with aim").
+  carriageYaw: Math.PI,
+  mode: 'fire',       // 'fire' | 'tow' — only meaningful while mounted
+  reload: 0,
+}
+
+// Active cannonballs — real simulated projectiles, not hitscan. Each is
+// { mesh, x,y,z, vx,vy,vz, ownerSlot, authoritative }. `authoritative`
+// is true only for balls WE fired: only the shooter's client checks for
+// collisions (mirrors "the attacker's client is authoritative for
+// whether a hit landed" from the rest of the game); every other client
+// just animates a visual replica from the cannonFired broadcast and
+// waits for the shooter's cannonExplode to say where/when it actually
+// stopped.
+let cannonballs = []
+
+// ── Settings — local to this player, never networked ──────
+const DEFAULT_BINDS = {
+  forward:'KeyW', back:'KeyS', left:'KeyA', right:'KeyD',
+  jump:'Space', sprint:'ShiftLeft',
+  attack:'', block:'',              // empty = no keyboard alternate, mouse-only by default
+  weaponNext:'KeyE', weaponPrev:'KeyQ',
+}
+const BIND_LABELS = {
+  forward:'Move Forward', back:'Move Back', left:'Move Left', right:'Move Right',
+  jump:'Jump', sprint:'Sprint', attack:'Attack / Fire (+LMB)', block:'Block (+RMB)',
+  weaponNext:'Next Weapon', weaponPrev:'Previous Weapon',
+}
+const settings = {
+  sensitivity: 1.0,
+  fov: 110,
+  binds: { ...DEFAULT_BINDS },
+  overlay: { fps:true, mouse:true, pointerLock:true, slot:true, match:true },
+}
+
+// ── Host match settings — networked, live-adjustable, affects everyone ──
+let hostSettings = {
+  matchLength: MATCH_S,
+  spatulaMult: 1,
+  bbMult: 1,
+  muMult: 1,
+  gravityMult: 1,
+  weaponSpawnsEnabled: true,
+  botCount: 5,   // max possible — preserves the old "fill every empty slot" default
+}
+
+// ── Sheep — host-authoritative; non-host clients only ever render
+// whatever position/active-state the host broadcasts.
+let sheep = {
+  active: false,
+  px: 0, py: SHEEP_Y, pz: 0,
+  tx: 0, tz: 0,               // target point this run
+  timer: SHEEP_MIN_INTERVAL + Math.random()*(SHEEP_MAX_INTERVAL-SHEEP_MIN_INTERVAL),
+}
+let ministryCount = 0   // "The Ministry of Experimental Livestock" — total potatoes launched by sheep
+
+function makePotato(sx, sy, sz, isPlayer, idx) {
+  const mesh = BABYLON.MeshBuilder.CreateSphere('p'+idx, {diameter:1, segments:7}, scene)
+  mesh.scaling.set(0.88, 1.70, 0.88)
+  mesh.isPickable = false
+  const pm = new BABYLON.StandardMaterial('pm'+idx, scene)
+  pm.diffuseTexture = potatoTex
+  pm.specularColor  = new BABYLON.Color3(0.12, 0.10, 0.07)
+  pm.specularPower  = 24
+  mesh.material = pm
+
+  // Spatula: flat head + cylindrical handle parented to head
+  const sHead = BABYLON.MeshBuilder.CreateBox('sh'+idx, {width:0.58, height:0.055, depth:0.40}, scene)
+  sHead.material = matSpat
+  sHead.isPickable = false
+  const sHnd = BABYLON.MeshBuilder.CreateCylinder('sk'+idx, {height:0.62, diameter:0.07, tessellation:7}, scene)
+  sHnd.material    = matSpat
+  sHnd.isPickable  = false
+  sHnd.parent      = sHead
+  sHnd.position.z  = -0.40
+  sHnd.rotation.x  = Math.PI / 2
+
+  const p = {
+    mesh, sHead, isPlayer, idx,
+    name: BOT_NAMES[idx % BOT_NAMES.length],
+    // Custom physics state
+    px:sx, py:sy, pz:sz,
+    vx:0,  vy:0,  vz:0,
+    rx:0,  ry:0,  rz:0,   // euler angles (ragdoll display)
+    avx:0, avy:0, avz:0,  // angular velocity
+    // Flags
+    isRagdoll:false, grounded:false, hasWallJump:true,
+    yaw:0, pitch:0,
+    // Combat
+    isAttacking:false, attackTimer:0, atkCD:0, isBlocking:false, atkHit:false,
+    blockSide:1,
+    // Blunderbuss — hasBlunderbuss is possession; activeWeapon is which one
+    // is currently selected (only meaningful when hasBlunderbuss is true)
+    hasBlunderbuss:false, activeWeapon:'spatula', bbReload:0,
+    hasMusket:false, muReload:0,
+    slotActive:true,   // whether this slot counts as an active player/bot (vs. hidden excess bot slot)
+    // Movement
+    isSprinting:false, jumpHeld:false,
+    // Score
+    launches:0,
+    // AI
+    target:0, thinkT:0, aiSprint:false, aiJump:false, aiBlock:false, aiJumpCD:0,
+  }
+  potatoes.push(p)
+  return p
+}
+
+// ═══════════════════════════════════════════════════════
+//  BLUNDERBUSS — a rare pickup on the center apex platform.
+//  10-pellet spread; launch force scales with how many pellets connect.
+// ═══════════════════════════════════════════════════════
+function buildGunMesh(prefix, opts) {
+  const { barrelDiffuse, barrelSpecular, hasFlare, barrelExtra } = opts
+
+  const matWood = new BABYLON.StandardMaterial(prefix+'Wood', scene)
+  matWood.diffuseColor = new BABYLON.Color3(0.38, 0.21, 0.11)
+  matWood.specularColor = new BABYLON.Color3(0.25, 0.2, 0.15)
+  matWood.specularPower = 24
+
+  const matWoodDark = new BABYLON.StandardMaterial(prefix+'WoodDark', scene)
+  matWoodDark.diffuseColor = new BABYLON.Color3(0.24, 0.13, 0.07)
+  matWoodDark.specularColor = new BABYLON.Color3(0.2, 0.16, 0.12)
+
+  const matBarrel = new BABYLON.StandardMaterial(prefix+'Barrel', scene)
+  matBarrel.diffuseColor  = barrelDiffuse
+  matBarrel.specularColor = barrelSpecular
+  matBarrel.specularPower = 60
+
+  const matIron = new BABYLON.StandardMaterial(prefix+'Iron', scene)
+  matIron.diffuseColor  = new BABYLON.Color3(0.16, 0.16, 0.18)
+  matIron.specularColor = new BABYLON.Color3(0.35, 0.35, 0.37)
+  matIron.specularPower = 50
+
+  const matSteel = new BABYLON.StandardMaterial(prefix+'Steel', scene)
+  matSteel.diffuseColor  = new BABYLON.Color3(0.42, 0.42, 0.45)
+  matSteel.specularColor = new BABYLON.Color3(0.7, 0.7, 0.72)
+  matSteel.specularPower = 70
+
+  // Everything parents to a single, always-unrotated TransformNode. Each
+  // part then gets its OWN independent rotation/position — this avoids the
+  // earlier bug where children were parented to an already-rotated mesh,
+  // which silently rotated their position offsets along with it (so "further
+  // forward" ended up meaning "further up" instead).
+  const root = new BABYLON.TransformNode(prefix+'Root', scene)
+  const parts = []
+  const add = (mesh, mat, pos, rotX) => {
+    mesh.material = mat
+    mesh.isPickable = false
+    mesh.parent = root
+    mesh.position.set(pos[0], pos[1], pos[2])
+    if (rotX) mesh.rotation.x = rotX
+    parts.push(mesh)
+    return mesh
+  }
+
+  // ── Barrel assembly. Extra length (if any) is added at the muzzle end
+  // only — the breech stays fixed at z=0 so it still lines up with the pan.
+  const barrelLen = 1.30 + barrelExtra
+  const barrelZ   = 0.66 + barrelExtra/2
+  add(BABYLON.MeshBuilder.CreateCylinder(prefix+'Barrel',
+    { height:barrelLen, diameterTop:0.085, diameterBottom:0.10, tessellation:14 }, scene),
+    matBarrel, [0, 0, barrelZ], Math.PI/2)
+
+  let muzzleTip
+  if (hasFlare) {
+    add(BABYLON.MeshBuilder.CreateCylinder(prefix+'Band',
+      { height:0.035, diameter:0.115, tessellation:14 }, scene),
+      matBarrel, [0, 0, 1.18], Math.PI/2)
+    add(BABYLON.MeshBuilder.CreateCylinder(prefix+'MuzzleFlare',
+      { height:0.18, diameterTop:0.16, diameterBottom:0.10, tessellation:14 }, scene),
+      matBarrel, [0, 0, 1.39], Math.PI/2)
+    muzzleTip = 1.48
+  } else {
+    // No flare — a plain muzzle band near the barrel's own front face.
+    muzzleTip = barrelZ + barrelLen/2
+    add(BABYLON.MeshBuilder.CreateCylinder(prefix+'Band',
+      { height:0.035, diameter:0.115, tessellation:14 }, scene),
+      matBarrel, [0, 0, muzzleTip - 0.10], Math.PI/2)
+  }
+
+  add(BABYLON.MeshBuilder.CreateCylinder(prefix+'Breech',
+    { height:0.14, diameter:0.115, tessellation:12 }, scene),
+    matBarrel, [0, 0, 0.00], Math.PI/2)
+
+  // Ramrod, slung directly under the barrel — centered on X, not offset
+  // to the side. Stretched/shifted to match any added barrel length.
+  add(BABYLON.MeshBuilder.CreateCylinder(prefix+'Ramrod',
+    { height:1.0 + barrelExtra, diameter:0.018, tessellation:8 }, scene),
+    matWoodDark, [0, -0.065, 0.58 + barrelExtra/2], Math.PI/2)
+
+  // ── Stock (wood). Butt is split into two boxes: a full-height back
+  // section and a shorter, top-aligned front section — a stepped
+  // approximation of shaving off the bottom-front corner (true smooth
+  // bevels aren't practical with plain boxes). Wrist sits forward so its
+  // front face meets the back of the barrel directly, no gap.
+  add(BABYLON.MeshBuilder.CreateBox(prefix+'StockButtBack',
+    { width:0.075, height:0.235, depth:0.18 }, scene),
+    matWood, [0, -0.07, -0.58])
+
+  add(BABYLON.MeshBuilder.CreateBox(prefix+'StockButtFront',
+    { width:0.075, height:0.14, depth:0.16 }, scene),
+    matWood, [0, -0.0225, -0.41])
+
+  add(BABYLON.MeshBuilder.CreateBox(prefix+'ButtCap',
+    { width:0.075, height:0.235, depth:0.025 }, scene),
+    matIron, [0, -0.07, -0.655])
+
+  add(BABYLON.MeshBuilder.CreateBox(prefix+'StockWrist',
+    { width:0.075, height:0.09, depth:0.30 }, scene),
+    matWood, [0, 0.00, -0.22])
+
+  // Forearm — trimmed at the back so it stops where the barrel ends (the
+  // breech) instead of running behind it toward the wrist, and widened /
+  // deepened (downward only, not into the barrel above) by just enough to
+  // cover the breech's bulge.
+  add(BABYLON.MeshBuilder.CreateBox(prefix+'StockForearm',
+    { width:0.13, height:0.0875, depth:0.885 }, scene),
+    matWood, [0, -0.016, 0.3725])
+
+  // Thin decorative wrist bands for a bit of carved-detail read.
+  add(BABYLON.MeshBuilder.CreateCylinder(prefix+'WristBand1',
+    { height:0.02, diameter:0.125, tessellation:10 }, scene),
+    matWoodDark, [0, 0.00, -0.17], Math.PI/2)
+  add(BABYLON.MeshBuilder.CreateCylinder(prefix+'WristBand2',
+    { height:0.02, diameter:0.125, tessellation:10 }, scene),
+    matWoodDark, [0, 0.00, -0.29], Math.PI/2)
+
+  // ── Flintlock mechanism (iron/steel), mounted on the right side of the
+  // stock near the breech, flush with the forearm's underside, and
+  // horizontally (front-to-back) centered as a group on the lock plate.
+  add(BABYLON.MeshBuilder.CreateBox(prefix+'LockPlate',
+    { width:0.025, height:0.11, depth:0.24 }, scene),
+    matIron, [0.065, -0.005, -0.14])
+
+  add(BABYLON.MeshBuilder.CreateBox(prefix+'HammerPost',
+    { width:0.03, height:0.13, depth:0.03 }, scene),
+    matIron, [0.075, 0.065, -0.18], -0.35)
+
+  add(BABYLON.MeshBuilder.CreateBox(prefix+'HammerJaw',
+    { width:0.035, height:0.07, depth:0.03 }, scene),
+    matIron, [0.075, 0.13, -0.21], 0.55)
+
+  add(BABYLON.MeshBuilder.CreateBox(prefix+'Frizzen',
+    { width:0.03, height:0.11, depth:0.02 }, scene),
+    matSteel, [0.07, 0.07, -0.07], Math.PI/4)
+
+  add(BABYLON.MeshBuilder.CreateBox(prefix+'Pan',
+    { width:0.04, height:0.02, depth:0.05 }, scene),
+    matIron, [0.065, 0.02, -0.08])
+
+  // ── Trigger guard + trigger. A 3/4 loop (one quarter missing, where the
+  // tang would attach) with its upper portion pushed up into the stock's
+  // underside so only the lower half+ is visibly hanging free below the
+  // wood, rather than a complete oval floating beneath it.
+  const guard = BABYLON.MeshBuilder.CreateTorus(prefix+'Guard',
+    { diameter:0.11, thickness:0.012, tessellation:16, arc:0.75 }, scene)
+  add(guard, matIron, [0, -0.05, -0.17], 0)
+  guard.rotation.z = Math.PI / 2
+  guard.scaling.set(0.85, 0.85, 1.6)   // elongated front-to-back
+
+  add(BABYLON.MeshBuilder.CreateBox(prefix+'Trigger',
+    { width:0.014, height:0.05, depth:0.014 }, scene),
+    matIron, [0, -0.09, -0.17])
+
+  return { root, parts, muzzleTip }
+}
+
+function buildBlunderbussMesh() {
+  return buildGunMesh('bb', {
+    barrelDiffuse:  new BABYLON.Color3(0.80, 0.64, 0.26),
+    barrelSpecular: new BABYLON.Color3(0.85, 0.75, 0.45),
+    hasFlare: true,
+    barrelExtra: 0,
+  })
+}
+
+// Musket — reuses the blunderbuss's exact stock/lock/guard, but silver
+// barrel, no muzzle flare, and a marginally longer barrel.
+function buildMusketMesh() {
+  return buildGunMesh('mu', {
+    barrelDiffuse:  new BABYLON.Color3(0.72, 0.73, 0.75),
+    barrelSpecular: new BABYLON.Color3(0.90, 0.90, 0.92),
+    hasFlare: false,
+    barrelExtra: 0.20,
+  })
+}
+
+function setBBVisible(v) {
+  for (const part of bb.parts) part.isVisible = v
+}
+function setMUVisible(v) {
+  for (const part of mu.parts) part.isVisible = v
+}
+
+// ═══════════════════════════════════════════════════════
+//  SHEEP — a random ground-floor hazard.
+// ═══════════════════════════════════════════════════════
+function buildSheepMesh() {
+  const matWool = new BABYLON.StandardMaterial('sheepWool', scene)
+  matWool.diffuseColor = new BABYLON.Color3(0.93, 0.90, 0.82)
+  matWool.specularColor = new BABYLON.Color3(0.15, 0.15, 0.15)
+
+  const matDark = new BABYLON.StandardMaterial('sheepDark', scene)
+  matDark.diffuseColor = new BABYLON.Color3(0.14, 0.13, 0.13)
+  matDark.specularColor = new BABYLON.Color3(0.2, 0.2, 0.2)
+
+  const root = new BABYLON.TransformNode('sheepRoot', scene)
+  const parts = []
+  const add = (mesh, mat, pos) => {
+    mesh.material = mat
+    mesh.isPickable = false
+    mesh.parent = root
+    mesh.position.set(pos[0], pos[1], pos[2])
+    parts.push(mesh)
+    return mesh
+  }
+
+  // Body — a squashed sphere.
+  const body = BABYLON.MeshBuilder.CreateSphere('sheepBody', { diameter:1.0, segments:8 }, scene)
+  body.scaling.set(1.15, 0.85, 0.75)
+  body.rotation.y = Math.PI / 2   // swap the long (1.15) axis from side-to-side onto front-to-back
+  add(body, matWool, [0, 0, 0])
+
+  // Head — dark, out front and slightly low, like it's grazing.
+  add(BABYLON.MeshBuilder.CreateSphere('sheepHead', { diameter:0.36, segments:8 }, scene),
+    matDark, [0, -0.05, 0.58])
+
+  // Ears
+  add(BABYLON.MeshBuilder.CreateBox('sheepEarL', { width:0.16, height:0.05, depth:0.12 }, scene),
+    matDark, [0.18, 0.02, 0.58])
+  add(BABYLON.MeshBuilder.CreateBox('sheepEarR', { width:0.16, height:0.05, depth:0.12 }, scene),
+    matDark, [-0.18, 0.02, 0.58])
+
+  // Legs — thin dark cylinders
+  const legY = -0.55
+  for (const [lx, lz] of [[0.3,0.3],[-0.3,0.3],[0.3,-0.3],[-0.3,-0.3]]) {
+    add(BABYLON.MeshBuilder.CreateCylinder('sheepLeg', { height:0.55, diameter:0.09, tessellation:6 }, scene),
+      matDark, [lx, legY, lz])
+  }
+
+  root.scaling.set(2, 2, 2)   // double the whole sheep's size
+  return { root, parts }
+}
+
+// ── Pellet tracers & contact bursts ──────────────────────
+const bbEffects = []   // { mesh, life, maxLife, kind:'tracer'|'burst' }
+
+function spawnTracer(from, to, hitBurst, color) {
+  const line = BABYLON.MeshBuilder.CreateLines('bbTracer', { points:[from, to] }, scene)
+  line.color = color || new BABYLON.Color3(1, 0.92, 0.45)
+  line.alpha = 0.55
+  line.isPickable = false
+  bbEffects.push({ mesh:line, life:BB_TRACER_LIFE, maxLife:BB_TRACER_LIFE, kind:'tracer' })
+
+  if (hitBurst) {
+    const burstMat = new BABYLON.StandardMaterial('bbBurstMat', scene)
+    burstMat.emissiveColor = new BABYLON.Color3(1, 0.85, 0.35)
+    burstMat.disableLighting = true
+    burstMat.alpha = 1
+    const burst = BABYLON.MeshBuilder.CreateSphere('bbBurst', { diameter:0.14, segments:6 }, scene)
+    burst.material = burstMat
+    burst.isPickable = false
+    burst.position.copyFrom(to)
+    bbEffects.push({ mesh:burst, life:BB_BURST_LIFE, maxLife:BB_BURST_LIFE, kind:'burst' })
+  }
+}
+
+function updateBBEffects(dt) {
+  for (let i = bbEffects.length - 1; i >= 0; i--) {
+    const e = bbEffects[i]
+    e.life -= dt
+    const t = Math.max(0, e.life / e.maxLife)   // 1 → 0 over its lifetime
+    if (e.kind === 'tracer') {
+      e.mesh.alpha = 0.55 * t
+    } else {
+      const scale = 1 + (1 - t) * 2.2
+      e.mesh.scaling.set(scale, scale, scale)
+      e.mesh.material.alpha = t
+    }
+    if (e.life <= 0) {
+      e.mesh.material?.dispose()
+      e.mesh.dispose()
+      bbEffects.splice(i, 1)
+    }
+  }
+}
+
+// Only ever called on a client that locally owns the claiming potato
+// (i.e. its own player — bots never pick this up). This just *requests*
+// the pickup; the server arbitrates and the actual state change happens
+// in Net.onWeaponPickup once it confirms who really got it.
+function claimBlunderbuss(p) {
+  if (bbHolder !== null || p.hasBlunderbuss) return
+  Net.sendWeaponPickupRequest('blunderbuss')
+}
+
+// Sends it back to the spawn platform. Safe to call redundantly from
+// multiple places (attacker's client, victim's client, third parties).
+function returnBlunderbussToSpawn(broadcast) {
+  if (bbHolder !== null) {
+    const holder = potatoes[bbHolder]
+    if (holder) { holder.hasBlunderbuss = false; if (holder.activeWeapon==='blunderbuss') holder.activeWeapon = 'spatula' }
+  }
+  bbHolder = null
+  if (broadcast) Net.sendWeaponReturn('blunderbuss')
+}
+
+// Called whenever a potato gets launched by a hit — possession (not just
+// the currently-selected weapon) is what matters here.
+function dropBlunderbussIfHeld(victim) {
+  if (victim.hasBlunderbuss) returnBlunderbussToSpawn(true)
+}
+
+function claimMusket(p) {
+  if (muHolder !== null || p.hasMusket) return
+  Net.sendWeaponPickupRequest('musket')
+}
+
+function returnMusketToSpawn(broadcast) {
+  if (muHolder !== null) {
+    const holder = potatoes[muHolder]
+    if (holder) { holder.hasMusket = false; if (holder.activeWeapon==='musket') holder.activeWeapon = 'spatula' }
+  }
+  muHolder = null
+  if (broadcast) Net.sendWeaponReturn('musket')
+}
+
+function dropMusketIfHeld(victim) {
+  if (victim.hasMusket) returnMusketToSpawn(true)
+}
+
+// Where the barrel tip actually is, matching the gun model's own placement
+// in updateBlunderbuss()/updateMusket() (minus recoil kick, since the
+// tracer fires at the start of the shot before that plays). Also returns
+// the true 3D aim direction (yaw+pitch) so pellet spread can fan out
+// around it properly. `tip` is the weapon-specific muzzle distance —
+// bb.muzzleTip or mu.muzzleTip, computed once when each gun was built.
+function getMuzzle(atk, tip) {
+  const yaw   = atk.isPlayer ? plYaw   : atk.yaw
+  const pitch = atk.isPlayer ? plPitch : atk.pitch
+  const sy=Math.sin(yaw), cy=Math.cos(yaw)
+  const cx=Math.cos(pitch), sx=Math.sin(pitch)
+
+  const anchorX = atk.px + sy*0.72 + cy*0.22
+  const anchorY = atk.py + 0.22 - sx*0.34
+  const anchorZ = atk.pz + cy*0.72 - sy*0.22
+
+  const fx = sy*cx, fy = -sx, fz = cy*cx   // true 3D forward (yaw + pitch)
+  return {
+    pos: new BABYLON.Vector3(anchorX + fx*tip, anchorY + fy*tip, anchorZ + fz*tip),
+    yaw, pitch,
+  }
+}
+
+// ── Muzzle smoke — a proper particle system rather than a mesh trick.
+// Built once and reused every shot via manualEmitCount bursts, so firing
+// repeatedly never allocates new systems or textures.
+function buildSmokeTexture() {
+  const size = 64
+  const dt = new BABYLON.DynamicTexture('bbSmokeTex', size, scene, false)
+  const ctx = dt.getContext()
+  const grad = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2)
+  grad.addColorStop(0,    'rgba(255,255,255,0.85)')
+  grad.addColorStop(0.4,  'rgba(225,205,175,0.45)')
+  grad.addColorStop(1,    'rgba(190,170,140,0)')
+  ctx.clearRect(0, 0, size, size)
+  ctx.fillStyle = grad
+  ctx.fillRect(0, 0, size, size)
+  dt.update()
+  dt.hasAlpha = true
+  return dt
+}
+
+function buildSmokeSystem() {
+  const ps = new BABYLON.ParticleSystem('bbSmoke', 160, scene)
+  ps.particleTexture = buildSmokeTexture()
+  ps.emitter = new BABYLON.Vector3(0, 0, 0)   // repositioned per-shot before start()
+
+  ps.minEmitBox = new BABYLON.Vector3(-0.02, -0.02, -0.02)
+  ps.maxEmitBox = new BABYLON.Vector3( 0.02,  0.02,  0.02)
+
+  // Warm tinted grey — old blackpowder smoke, not neutral white.
+  ps.color1    = new BABYLON.Color4(0.72, 0.64, 0.50, 0.5)
+  ps.color2    = new BABYLON.Color4(0.55, 0.48, 0.38, 0.35)
+  ps.colorDead = new BABYLON.Color4(0.42, 0.38, 0.32, 0)
+
+  ps.minSize = 0.48
+  ps.maxSize = 1.20
+  ps.minLifeTime = 0.36
+  ps.maxLifeTime = 0.64          // still a quick puff, just lingers a bit longer now
+
+  ps.emitRate = 0                 // no continuous stream — bursts only, via manualEmitCount
+  ps.gravity = new BABYLON.Vector3(0, 0.5, 0)   // drifts gently upward
+  ps.direction1 = new BABYLON.Vector3(-0.6, 0.1, -0.6)
+  ps.direction2 = new BABYLON.Vector3( 0.6, 0.9,  0.6)
+  ps.minEmitPower = 0.5
+  ps.maxEmitPower = 1.4
+  ps.minAngularSpeed = -1.2
+  ps.maxAngularSpeed = 1.2
+  ps.updateSpeed = 0.02
+  ps.blendMode = BABYLON.ParticleSystem.BLENDMODE_STANDARD
+  ps.disposeOnStop = false        // reused every shot, never disposed
+
+  return ps
+}
+
+function spawnMuzzleSmoke(pos) {
+  smokeSystem.emitter = new BABYLON.Vector3(pos.x, pos.y, pos.z)
+  smokeSystem.manualEmitCount = 32 + Math.floor(Math.random()*16)
+  smokeSystem.start()
+}
+
+// A bigger, faster, wool-colored version of the same particle trick —
+// used for the sheep's... unfortunate contribution to ballistics research.
+function buildSheepPuffSystem() {
+  const ps = new BABYLON.ParticleSystem('sheepPuff', 440, scene)
+  ps.particleTexture = buildSmokeTexture()
+  ps.emitter = new BABYLON.Vector3(0, 0, 0)
+
+  ps.minEmitBox = new BABYLON.Vector3(-0.1, -0.1, -0.1)
+  ps.maxEmitBox = new BABYLON.Vector3( 0.1,  0.1,  0.1)
+
+  ps.color1    = new BABYLON.Color4(0.97, 0.95, 0.88, 0.85)
+  ps.color2    = new BABYLON.Color4(0.85, 0.80, 0.65, 0.55)
+  ps.colorDead = new BABYLON.Color4(0.6, 0.55, 0.45, 0)
+
+  ps.minSize = 1.0
+  ps.maxSize = 3.2
+  ps.minLifeTime = 0.35
+  ps.maxLifeTime = 0.75
+
+  ps.emitRate = 0
+  ps.gravity = new BABYLON.Vector3(0, 1.2, 0)
+  ps.direction1 = new BABYLON.Vector3(-1, 0.3, -1)
+  ps.direction2 = new BABYLON.Vector3( 1, 1.6,  1)
+  ps.minEmitPower = 3.5
+  ps.maxEmitPower = 7.5
+  ps.minAngularSpeed = -2.5
+  ps.maxAngularSpeed = 2.5
+  ps.updateSpeed = 0.02
+  ps.blendMode = BABYLON.ParticleSystem.BLENDMODE_STANDARD
+  ps.disposeOnStop = false
+
+  return ps
+}
+function spawnSheepPuff(pos) {
+  sheepPuffSystem.emitter = new BABYLON.Vector3(pos.x, pos.y, pos.z)
+  sheepPuffSystem.manualEmitCount = 180 + Math.floor(Math.random()*60)
+  sheepPuffSystem.start()
+}
+
+// ── Cannon blast — a directional plume, not a round puff: most particles
+// launch in a narrow cone aligned with the surface normal at the impact
+// point (straight up on flat ground, tilted to match a ramp, or straight
+// up as the default when there's no real surface — e.g. a direct hit on
+// a player) so it reads as a shell detonation kicking material away from
+// whatever it hit. Total particle count is similar to the sheep's puff;
+// what's different is the shape, built from two systems sharing one
+// oriented emitter node — a tall narrow "core" plus a wider, lower
+// "skirt" of material kicked outward along the surface.
+const cannonBlastNode = new BABYLON.TransformNode('cannonBlastNode', scene)
+function buildCannonBlastCore() {
+  const ps = new BABYLON.ParticleSystem('cannonBlastCore', 200, scene)
+  ps.particleTexture = buildSmokeTexture()
+  ps.emitter = cannonBlastNode
+  ps.isLocal = true   // directions below are relative to the node's own orientation, not world space
+
+  ps.minEmitBox = new BABYLON.Vector3(-0.15, 0, -0.15)
+  ps.maxEmitBox = new BABYLON.Vector3( 0.15, 0,  0.15)
+
+  ps.color1    = new BABYLON.Color4(0.10, 0.09, 0.08, 0.92)
+  ps.color2    = new BABYLON.Color4(0.30, 0.26, 0.22, 0.70)
+  ps.colorDead = new BABYLON.Color4(0.18, 0.16, 0.14, 0)
+
+  ps.minSize = 0.8
+  ps.maxSize = 2.6
+  ps.minLifeTime = 0.45
+  ps.maxLifeTime = 0.95
+
+  ps.emitRate = 0
+  ps.gravity = new BABYLON.Vector3(0, 1.6, 0)   // local "up" — keeps driving the plume along the normal as it rises
+  // Narrow cone around local +Y — a tight spread (not the sheep puff's
+  // wide symmetric one) is what reads as a directional column.
+  ps.direction1 = new BABYLON.Vector3(-0.35, 1.0, -0.35)
+  ps.direction2 = new BABYLON.Vector3( 0.35, 2.2,  0.35)
+  ps.minEmitPower = 4.5
+  ps.maxEmitPower = 9.0
+  ps.minAngularSpeed = -2.5
+  ps.maxAngularSpeed = 2.5
+  ps.updateSpeed = 0.02
+  ps.blendMode = BABYLON.ParticleSystem.BLENDMODE_STANDARD
+  ps.disposeOnStop = false
+  return ps
+}
+function buildCannonBlastSkirt() {
+  const ps = new BABYLON.ParticleSystem('cannonBlastSkirt', 100, scene)
+  ps.particleTexture = buildSmokeTexture()
+  ps.emitter = cannonBlastNode
+  ps.isLocal = true
+
+  ps.minEmitBox = new BABYLON.Vector3(-0.2, 0, -0.2)
+  ps.maxEmitBox = new BABYLON.Vector3( 0.2, 0,  0.2)
+
+  ps.color1    = new BABYLON.Color4(0.14, 0.12, 0.10, 0.85)
+  ps.color2    = new BABYLON.Color4(0.32, 0.28, 0.24, 0.55)
+  ps.colorDead = new BABYLON.Color4(0.20, 0.18, 0.15, 0)
+
+  ps.minSize = 1.0
+  ps.maxSize = 2.8
+  ps.minLifeTime = 0.30
+  ps.maxLifeTime = 0.60
+
+  ps.emitRate = 0
+  ps.gravity = new BABYLON.Vector3(0, 0.4, 0)
+  // Wide, low spread around the base — material fanning outward along
+  // the surface rather than up the column, matching the reference photo.
+  ps.direction1 = new BABYLON.Vector3(-2.2, 0.1, -2.2)
+  ps.direction2 = new BABYLON.Vector3( 2.2, 0.9,  2.2)
+  ps.minEmitPower = 3.0
+  ps.maxEmitPower = 6.5
+  ps.minAngularSpeed = -3
+  ps.maxAngularSpeed = 3
+  ps.updateSpeed = 0.02
+  ps.blendMode = BABYLON.ParticleSystem.BLENDMODE_STANDARD
+  ps.disposeOnStop = false
+  return ps
+}
+
+// Points the shared emitter node's local +Y along the given world normal
+// (an arbitrary-axis rotation from +Y to the normal), so both blast
+// systems' "upward" cones actually fire perpendicular to whatever was hit.
+function orientCannonBlastNode(pos, normal) {
+  cannonBlastNode.position.set(pos.px, pos.py, pos.pz)
+  const n = new BABYLON.Vector3(normal.x, normal.y, normal.z)
+  if (n.length() < 0.01) { cannonBlastNode.rotationQuaternion = BABYLON.Quaternion.Identity(); return }
+  n.normalize()
+  const up = BABYLON.Vector3.Up()
+  const dot = BABYLON.Vector3.Dot(up, n)
+  if (dot > 0.9999)       cannonBlastNode.rotationQuaternion = BABYLON.Quaternion.Identity()
+  else if (dot < -0.9999) cannonBlastNode.rotationQuaternion = BABYLON.Quaternion.RotationAxis(BABYLON.Vector3.Right(), Math.PI)
+  else {
+    const axis = BABYLON.Vector3.Cross(up, n).normalize()
+    cannonBlastNode.rotationQuaternion = BABYLON.Quaternion.RotationAxis(axis, Math.acos(dot))
+  }
+}
+
+function spawnCannonBlast(pos, normal) {
+  orientCannonBlastNode(pos, normal)
+  cannonBlastCoreSystem.manualEmitCount  = 100 + Math.floor(Math.random()*40)
+  cannonBlastCoreSystem.start()
+  cannonBlastSkirtSystem.manualEmitCount = 60 + Math.floor(Math.random()*20)
+  cannonBlastSkirtSystem.start()
+}
+
+// The visual side of a shot — tracers + muzzle smoke. Shared between the
+// shooter (called immediately, locally) and every other client (replayed
+// from a network 'shotFX' event) so everyone sees the same shot, not just
+// whoever fired it. Hit detection/force/scoring stays shooter-authoritative
+// and is NOT part of this function — that's still only ever computed once,
+// by the shooter, in fireBlunderbuss below.
+function playBlunderbussShotFX(muzzle, aimYaw, aimPitch, target, hits) {
+  playBangSound()
+  for (let i = 0; i < BB_PELLETS; i++) {
+    const jYaw   = aimYaw   + (Math.random()-0.5) * BB_TRACER_JITTER
+    const jPitch = aimPitch + (Math.random()-0.5) * BB_TRACER_JITTER
+    const jcx = Math.cos(jPitch)
+    const dir = { x:Math.sin(jYaw)*jcx, y:-Math.sin(jPitch), z:Math.cos(jYaw)*jcx }
+
+    const isHitPellet = target && i < hits
+    let end
+    if (isHitPellet) {
+      end = new BABYLON.Vector3(
+        target.px + (Math.random()-0.5)*0.3,
+        target.py + 0.4 + (Math.random()-0.5)*0.3,
+        target.pz + (Math.random()-0.5)*0.3
+      )
+    } else {
+      end = new BABYLON.Vector3(
+        muzzle.x + dir.x*BB_RANGE,
+        muzzle.y + dir.y*BB_RANGE,
+        muzzle.z + dir.z*BB_RANGE
+      )
+    }
+    spawnTracer(muzzle, end, isHitPellet && i === hits-1)
+  }
+  spawnMuzzleSmoke(muzzle)
+}
+
+function fireBlunderbuss(atk) {
+  const af = fwd3(atk.yaw, atk.pitch)   // full 3D aim — was horizontal-only, which made shooting down/up at other levels nearly impossible
+  const { pos:muzzle, yaw:aimYaw, pitch:aimPitch } = getMuzzle(atk, bb.muzzleTip)
+  let target = null, hits = 0, mult = BB_MIN_MULT
+
+  for (const t of potatoes) {
+    if (t === atk || t.isRagdoll) continue
+    const d = { x:t.px-atk.px, y:t.py-atk.py, z:t.pz-atk.pz }
+    if (len3(d) > BB_RANGE) continue
+    const dot = dot3(af, norm3(d))
+    if (dot < BB_ARC_COS) continue
+
+    // How centered the target is in the spread cone → how many of the
+    // 10 pellets land → how hard they get launched.
+    const centered = (dot - BB_ARC_COS) / (1 - BB_ARC_COS)   // 0..1
+    hits = Math.max(1, Math.round(BB_PELLETS * centered))
+    mult = BB_MIN_MULT + (BB_MAX_MULT - BB_MIN_MULT) * (hits - 1) / (BB_PELLETS - 1)
+    target = t
+    break
+  }
+
+  // Draw all 10 pellets regardless of whether anything was hit — `hits` of
+  // them converge on the target (one shared burst flare on contact), the
+  // rest fan out in a true cone around the aim direction and scatter past
+  // it out to max range. Broadcast the same shot so everyone else sees it.
+  playBlunderbussShotFX(muzzle, aimYaw, aimPitch, target, hits)
+  Net.sendShotFX('blunderbuss', muzzle, aimYaw, aimPitch, target ? target.idx : -1, hits)
+
+  if (target) {
+    launchPotato(target, atk, mult * hostSettings.bbMult)
+    atk.launches++
+    Net.sendHit(target.idx, { vx:target.vx, vy:target.vy, vz:target.vz, avx:target.avx, avy:target.avy, avz:target.avz }, 'blunderbuss')
+    if (atk.isPlayer) { flashHitMarker(); playThudSound() }
+  }
+}
+
+// Musket — a single perfectly-centered shot (no spread, no jitter) instead
+// of the blunderbuss's 10-pellet cone. Fixed 1.5x launch force rather than
+// the blunderbuss's pellet-count-scaled force. Tracer is a single bright
+// silvery-white line instead of a fan of yellow ones.
+function playMusketShotFX(muzzle, aimYaw, aimPitch, target) {
+  playBangSound()
+  const cx = Math.cos(aimPitch)
+  const dir = { x:Math.sin(aimYaw)*cx, y:-Math.sin(aimPitch), z:Math.cos(aimYaw)*cx }
+  const end = target
+    ? new BABYLON.Vector3(target.px, target.py + 0.4, target.pz)   // dead center, no jitter
+    : new BABYLON.Vector3(muzzle.x + dir.x*MU_RANGE, muzzle.y + dir.y*MU_RANGE, muzzle.z + dir.z*MU_RANGE)
+  spawnTracer(muzzle, end, !!target, new BABYLON.Color3(0.9, 0.94, 1))
+  spawnMuzzleSmoke(muzzle)
+}
+
+function fireMusket(atk) {
+  const af = fwd3(atk.yaw, atk.pitch)   // full 3D aim, same fix as the blunderbuss
+  const { pos:muzzle, yaw:aimYaw, pitch:aimPitch } = getMuzzle(atk, mu.muzzleTip)
+  let target = null, bestDot = -1
+
+  // Precision pick — whichever potato is most centered in a very tight
+  // cone, not just the first one found in a wide arc.
+  for (const t of potatoes) {
+    if (t === atk || t.isRagdoll) continue
+    const d = { x:t.px-atk.px, y:t.py-atk.py, z:t.pz-atk.pz }
+    if (len3(d) > MU_RANGE) continue
+    const dot = dot3(af, norm3(d))
+    if (dot < MU_ARC_COS) continue
+    if (dot > bestDot) { bestDot = dot; target = t }
+  }
+
+  playMusketShotFX(muzzle, aimYaw, aimPitch, target)
+  Net.sendShotFX('musket', muzzle, aimYaw, aimPitch, target ? target.idx : -1, target ? 1 : 0)
+
+  if (target) {
+    launchPotato(target, atk, MU_LAUNCH_MULT * hostSettings.muMult)
+    atk.launches++
+    Net.sendHit(target.idx, { vx:target.vx, vy:target.vy, vz:target.vz, avx:target.avx, avy:target.avy, avz:target.avz }, 'musket')
+    if (atk.isPlayer) { flashHitMarker(); playThudSound() }
+  }
+}
+
+function updateBlunderbuss() {
+  if (bbHolder === null) {
+    if (!hostSettings.weaponSpawnsEnabled) { setBBVisible(false); return }
+    setBBVisible(true)
+    const bob = Math.sin(Date.now() * 0.0018) * 0.12
+    bb.root.position.set(BB_SPAWN[0], BB_SPAWN[1] + 0.3 + bob, BB_SPAWN[2])
+    bb.root.rotation.set(0, Date.now() * 0.0009, 0)
+    return
+  }
+
+  const p = potatoes[bbHolder]
+  if (!p || p.isRagdoll || p.activeWeapon !== 'blunderbuss' || (cannonHolder === bbHolder && cannon.mode === 'fire')) { setBBVisible(false); return }
+
+  setBBVisible(true)
+  const yaw   = p.isPlayer ? plYaw   : p.yaw
+  const pitch = p.isPlayer ? plPitch : p.pitch
+  const sy=Math.sin(yaw), cy=Math.cos(yaw)
+  const kick = p.bbReload > BB_RELOAD - 0.15 ? (p.bbReload - (BB_RELOAD-0.15)) / 0.15 : 0
+
+  bb.root.position.set(
+    p.px + sy*(0.72 - kick*0.22) + cy*0.22,
+    p.py + 0.22 - Math.sin(pitch)*0.34,
+    p.pz + cy*(0.72 - kick*0.22) - sy*0.22
+  )
+  bb.root.rotation.set(pitch*0.5 - kick*0.35, yaw, 0)
+}
+
+function updateMusket() {
+  if (muHolder === null) {
+    if (!hostSettings.weaponSpawnsEnabled) { setMUVisible(false); return }
+    setMUVisible(true)
+    const spawn = MU_SPAWNS[muSpawnIdx]
+    const bob = Math.sin(Date.now() * 0.0018) * 0.12
+    mu.root.position.set(spawn[0], spawn[1] + 0.3 + bob, spawn[2])
+    mu.root.rotation.set(0, Date.now() * 0.0009, 0)
+    return
+  }
+
+  const p = potatoes[muHolder]
+  if (!p || p.isRagdoll || p.activeWeapon !== 'musket' || (cannonHolder === muHolder && cannon.mode === 'fire')) { setMUVisible(false); return }
+
+  setMUVisible(true)
+  const yaw   = p.isPlayer ? plYaw   : p.yaw
+  const pitch = p.isPlayer ? plPitch : p.pitch
+  const sy=Math.sin(yaw), cy=Math.cos(yaw)
+  const kick = p.muReload > MU_RELOAD - 0.15 ? (p.muReload - (MU_RELOAD-0.15)) / 0.15 : 0
+
+  mu.root.position.set(
+    p.px + sy*(0.72 - kick*0.22) + cy*0.22,
+    p.py + 0.22 - Math.sin(pitch)*0.34,
+    p.pz + cy*(0.72 - kick*0.22) - sy*0.22
+  )
+  mu.root.rotation.set(pitch*0.5 - kick*0.35, yaw, 0)
+}
+
+// ═══════════════════════════════════════════════════════
+//  SHEEP AI (host-only) + shared visual/explosion handling
+// ═══════════════════════════════════════════════════════
+
+// Host-only: advance the timer, spawn/move the sheep, detect contact.
+// Activates the sheep immediately if it isn't already running. Used by both
+// the natural timer below and the host's manual "Spawn Sheep Now" button.
+// Doesn't touch sheep.timer at all — the countdown simply can't advance
+// while active (see updateSheepHost), and resets the same way after ANY
+// run ends (manual or natural), so it never gets out of its normal rhythm.
+function spawnSheepNow() {
+  if (sheep.active) return
+  if (Math.random() < 0.5) {
+    // Arena 1 — roughly opposite points on a circle around the center.
+    const a = Math.random() * Math.PI * 2
+    const r = BOUND * 0.9
+    sheep.px = Math.cos(a) * r;  sheep.pz = Math.sin(a) * r
+    const b = a + Math.PI + (Math.random()-0.5) * 1.4
+    sheep.tx = Math.cos(b) * r;  sheep.tz = Math.sin(b) * r
+  } else {
+    // Arena 2 — long rectangle, so run roughly end-to-end along its
+    // 80-unit depth instead, with a random cross-axis offset and a
+    // random choice of which end it starts from.
+    const xMargin  = BOUND * 0.85
+    const zNear    = ARENA2_Z0 + 3
+    const zFar     = ARENA2_Z1 - 3
+    const startNear = Math.random() < 0.5
+    sheep.px = (Math.random()*2-1) * xMargin
+    sheep.pz = startNear ? zNear : zFar
+    sheep.tx = (Math.random()*2-1) * xMargin
+    sheep.tz = startNear ? zFar : zNear
+  }
+  sheep.py = SHEEP_Y
+  sheep.active = true
+  Net.sendSheepState(sheep)
+}
+
+function updateSheepHost(dt) {
+  if (!sheep.active) {
+    sheep.timer -= dt
+    if (sheep.timer <= 0) spawnSheepNow()
+    return
+  }
+
+  const dx = sheep.tx - sheep.px, dz = sheep.tz - sheep.pz
+  const dist = Math.hypot(dx, dz)
+  if (dist < 0.5) {
+    // Reached the far side without hitting anyone — despawn, reschedule.
+    sheep.active = false
+    sheep.timer = SHEEP_MIN_INTERVAL + Math.random()*(SHEEP_MAX_INTERVAL-SHEEP_MIN_INTERVAL)
+    Net.sendSheepState(sheep)
+    return
+  }
+  sheep.px += (dx/dist) * SHEEP_SPEED * dt
+  sheep.pz += (dz/dist) * SHEEP_SPEED * dt
+  Net.sendSheepState(sheep)
+
+  for (const t of potatoes) {
+    if (t.isRagdoll) continue
+    const ddx = t.px-sheep.px, ddy = t.py-sheep.py, ddz = t.pz-sheep.pz
+    if (ddx*ddx+ddy*ddy+ddz*ddz < SHEEP_CONTACT_R*SHEEP_CONTACT_R) {
+      triggerSheepExplosion()
+      return
+    }
+  }
+}
+
+// Host-only: figure out who's caught in the blast, launch them, broadcast
+// the result so every client applies the exact same outcome.
+function triggerSheepExplosion() {
+  const origin = { px:sheep.px, py:sheep.py, pz:sheep.pz }
+  const affected = []
+  for (const t of potatoes) {
+    if (t.isRagdoll) continue
+    const ddx = t.px-origin.px, ddy = t.py-origin.py, ddz = t.pz-origin.pz
+    if (ddx*ddx+ddy*ddy+ddz*ddz < SHEEP_EXPLOSION_R*SHEEP_EXPLOSION_R) {
+      launchPotato(t, origin, SHEEP_LAUNCH_MULT)
+      affected.push({ slot:t.idx, vx:t.vx, vy:t.vy, vz:t.vz, avx:t.avx, avy:t.avy, avz:t.avz })
+    }
+  }
+  ministryCount += affected.length
+  playSheepExplosionFX(origin)
+  Net.sendSheepExplode(origin, affected)
+
+  sheep.active = false
+  sheep.timer = SHEEP_MIN_INTERVAL + Math.random()*(SHEEP_MAX_INTERVAL-SHEEP_MIN_INTERVAL)
+  Net.sendSheepState(sheep)
+}
+
+// Shared by the host (called directly) and every other client (called from
+// Net.onSheepExplode) — visuals + sound only; force application only
+// happens here for the RECEIVING clients via the affected[] velocities,
+// the host already applied it directly in triggerSheepExplosion().
+function playSheepExplosionFX(origin) {
+  spawnSheepPuff(new BABYLON.Vector3(origin.px, origin.py, origin.pz))
+  playSheepBoomSound()
+}
+
+let sheepBobPhase = 0
+let sheepWasActive = false
+function updateSheepVisual(dt) {
+  if (sheep.active && !sheepWasActive) playSheepSpawnSound()
+  sheepWasActive = sheep.active
+
+  if (!sheep.active) { for (const part of sheepMesh.parts) part.isVisible = false; return }
+  for (const part of sheepMesh.parts) part.isVisible = true
+
+  sheepBobPhase += dt * 9
+  const bob = Math.abs(Math.sin(sheepBobPhase)) * 0.08
+  sheepMesh.root.position.set(sheep.px, sheep.py + bob, sheep.pz)
+
+  const dx = sheep.tx - sheep.px, dz = sheep.tz - sheep.pz
+  if (Math.hypot(dx,dz) > 0.01) sheepMesh.root.rotation.y = Math.atan2(dx, dz)
+}
+
+// ═══════════════════════════════════════════════════════
+//  CANNON — mount/dismount reuses the exact weapon pickup/return
+//  arbitration flow (see MULTIPLAYER NETWORKING §3 in the handoff doc);
+//  whoever's mounted is authoritative for cannon's continuous aim/tow
+//  state the same way a gun's holder is authoritative for it.
+// ═══════════════════════════════════════════════════════
+function buildCannonMesh() {
+  const matCarriage = new BABYLON.StandardMaterial('cannonCarriage', scene)
+  matCarriage.diffuseColor  = new BABYLON.Color3(0.24, 0.32, 0.16)   // olive green — distinct from the guns' brass/silver/wood
+  matCarriage.specularColor = new BABYLON.Color3(0.12, 0.14, 0.08)
+
+  const matIron = new BABYLON.StandardMaterial('cannonIron', scene)
+  matIron.diffuseColor  = new BABYLON.Color3(0.14, 0.14, 0.15)
+  matIron.specularColor = new BABYLON.Color3(0.30, 0.30, 0.32)
+
+  const matBronze = new BABYLON.StandardMaterial('cannonBronze', scene)
+  matBronze.diffuseColor   = new BABYLON.Color3(0.55, 0.40, 0.16)
+  matBronze.specularColor  = new BABYLON.Color3(0.75, 0.62, 0.30)
+  matBronze.specularPower  = 55
+
+  // Carriage restored to the reference-matched size from before the
+  // half-scale request; the barrel itself stays at that smaller size
+  // (that part was correct — only the carriage had shrunk).
+  const CARRIAGE_S = 1.0
+  const BARREL_S   = 0.5
+
+  // ── Carriage — a separate TransformNode from the barrel; stays
+  // visually fixed while aiming, only reoriented while being towed.
+  // Built in ground-relative local coordinates (wheel bottoms at local
+  // y≈0); CANNON_CARRIAGE_Y_OFFSET shifts it from cannon.py's "standing
+  // reference" height down to the true floor when rendered.
+  const carriageRoot = new BABYLON.TransformNode('cannonCarriageRoot', scene)
+  const carriageParts = []
+  const addC = (mesh, mat, pos, rot) => {
+    mesh.material = mat;  mesh.isPickable = false;  mesh.parent = carriageRoot
+    mesh.position.set(pos[0], pos[1], pos[2])
+    if (rot) mesh.rotation.set(rot[0]||0, rot[1]||0, rot[2]||0)
+    carriageParts.push(mesh)
+    return mesh
+  }
+
+  // Reference-matched proportions: big spoked wheels relative to the
+  // barrel (see the 18th/19th-century field-artillery reference photo).
+  const WHEEL_R     = 1.0 * CARRIAGE_S    // wheel radius
+  const WHEEL_TRACK = 1.05 * CARRIAGE_S   // half the axle length; each wheel's X offset
+  const SPOKE_COUNT = 12
+
+  // Wheels are authored "flat", disc lying in the LOCAL XY-plane (like a
+  // clock face you're looking straight at, axis = local Z) — this makes
+  // the angle math for the spokes simple and unambiguous. ONE clean
+  // rotation.y = 90° at the wheelGroup level then swings that whole flat
+  // disc so its axis points along X (a wheel standing up on an axle
+  // running along X) — every part (rim, hub, spokes) shares this exact
+  // same local-to-world transform, so nothing can end up misaligned with
+  // anything else the way it did before.
+  function buildWheel(xSide) {
+    const wheelGroup = new BABYLON.TransformNode('cannonWheel', scene)
+    wheelGroup.parent = carriageRoot
+    wheelGroup.position.set(xSide, WHEEL_R, 0)
+    wheelGroup.rotation.y = Math.PI / 2
+
+    // Torus defaults to lying flat in the XZ-plane (axis Y) — rotate it
+    // into the XY-plane (axis Z) to match the "clock face" convention.
+    const rim = BABYLON.MeshBuilder.CreateTorus('cannonRim',
+      { diameter:WHEEL_R*2, thickness:0.16*CARRIAGE_S, tessellation:28 }, scene)
+    rim.material = matCarriage;  rim.isPickable = false;  rim.parent = wheelGroup
+    rim.rotation.x = Math.PI / 2
+    carriageParts.push(rim)
+
+    // Cylinder also defaults to axis Y — same rotation, so it ends up
+    // exactly coplanar with the rim instead of 90° off from it.
+    const hub = BABYLON.MeshBuilder.CreateCylinder('cannonHub',
+      { height:0.30*CARRIAGE_S, diameter:0.42*CARRIAGE_S, tessellation:14 }, scene)
+    hub.material = matIron;  hub.isPickable = false;  hub.parent = wheelGroup
+    hub.rotation.x = Math.PI / 2
+    carriageParts.push(hub)
+
+    const hubR = 0.21*CARRIAGE_S, spokeLen = WHEEL_R - hubR - 0.05*CARRIAGE_S
+    for (let i=0; i<SPOKE_COUNT; i++) {
+      const a = (i / SPOKE_COUNT) * Math.PI * 2
+      const spoke = BABYLON.MeshBuilder.CreateCylinder('cannonSpoke',
+        { height:spokeLen, diameter:0.055*CARRIAGE_S, tessellation:6 }, scene)
+      spoke.material = matCarriage;  spoke.isPickable = false;  spoke.parent = wheelGroup
+      // Lies flat in the local XY-plane, pointing radially at angle a —
+      // default cylinder axis is Y, so rotation.z = a-90° swings that
+      // axis to point at (cos a, sin a, 0), matching the position below.
+      spoke.position.set(Math.cos(a)*(hubR+spokeLen/2), Math.sin(a)*(hubR+spokeLen/2), 0)
+      spoke.rotation.z = a - Math.PI/2
+      carriageParts.push(spoke)
+    }
+    return wheelGroup
+  }
+  buildWheel(-WHEEL_TRACK)
+  buildWheel( WHEEL_TRACK)
+
+  const AXLE_Y = WHEEL_R   // axle sits at wheel-center height
+  addC(BABYLON.MeshBuilder.CreateCylinder('cannonAxle', { height:WHEEL_TRACK*2, diameter:0.16*CARRIAGE_S, tessellation:12 }, scene),
+    matIron, [0, AXLE_Y, 0], [0, 0, Math.PI/2])
+
+  // ── Body block — the green rectangle the barrel is actually mounted
+  // through. Its depth is deliberately NOT restored to the old flat
+  // "color tie-together" size: back when it was just decoration, its
+  // exact depth didn't matter, but now the barrel has to physically pass
+  // through it with both ends exposed, so the depth is derived from the
+  // (unchanged, still-half-scale) barrel's own length and the two
+  // exposure amounts below, rather than an arbitrary restored number.
+  const BODY_Y = AXLE_Y, BODY_Z = 0.15*CARRIAGE_S
+  const BODY_W = 0.5*CARRIAGE_S, BODY_H = 0.42*CARRIAGE_S
+
+  // ── Trail — a real angled beam: each side runs from a fixed attach
+  // point near the axle/carriage body down to where it rests on the
+  // ground further back. Tilt sign copied from the arena's own working
+  // N/S ramp tilts (staticRamp / qN — a positive X-quaternion angle
+  // pushes a box's local +Z end DOWN), so this isn't a fresh guess.
+  function tiltedTrailBeam(xSide, y0, z0, y1, z1, w, h) {
+    const dy = y1-y0, dz = z1-z0
+    const len = Math.hypot(dy, dz)
+    const tiltAngle = Math.atan2(dy, dz)   // local +Z end should end up at (y1,z1)
+    const q = new BABYLON.Quaternion(Math.sin(-tiltAngle/2), 0, 0, Math.cos(-tiltAngle/2))
+    const beam = BABYLON.MeshBuilder.CreateBox('cannonTrail', { width:w, height:h, depth:len }, scene)
+    beam.material = matCarriage;  beam.isPickable = false;  beam.parent = carriageRoot
+    beam.position.set(xSide, (y0+y1)/2, (z0+z1)/2)
+    beam.rotationQuaternion = q
+    carriageParts.push(beam)
+  }
+  const TRAIL_X = 0.28*CARRIAGE_S
+  // Front end: bolted near the axle/body height, just behind it.
+  // Rear end: down at ground level, well back — matching the long
+  // dragging trail legs in the reference photo.
+  const TRAIL_FRONT_Y = AXLE_Y-0.10*CARRIAGE_S, TRAIL_FRONT_Z = -0.15*CARRIAGE_S
+  const TRAIL_REAR_Y  = 0.08*CARRIAGE_S,        TRAIL_REAR_Z  = -2.6*CARRIAGE_S
+  tiltedTrailBeam(-TRAIL_X, TRAIL_FRONT_Y, TRAIL_FRONT_Z, TRAIL_REAR_Y, TRAIL_REAR_Z, 0.11*CARRIAGE_S, 0.13*CARRIAGE_S)
+  tiltedTrailBeam( TRAIL_X, TRAIL_FRONT_Y, TRAIL_FRONT_Z, TRAIL_REAR_Y, TRAIL_REAR_Z, 0.11*CARRIAGE_S, 0.13*CARRIAGE_S)
+  addC(BABYLON.MeshBuilder.CreateBox('cannonTrailCross', { width:2*TRAIL_X+0.14*CARRIAGE_S, height:0.12*CARRIAGE_S, depth:0.14*CARRIAGE_S }, scene),
+    matCarriage, [0, TRAIL_REAR_Y, TRAIL_REAR_Z])
+
+  // ── Barrel assembly — a CHILD of the carriage now (yaw for horizontal
+  // aim comes from the carriage itself; the barrel only ever applies its
+  // own local pitch on top). Positioned once below at its fixed mount
+  // point relative to the carriage — no per-frame parent-relative math
+  // needed since Babylon's scene graph composes it automatically.
+  const barrelRoot = new BABYLON.TransformNode('cannonBarrelRoot', scene)
+  barrelRoot.parent = carriageRoot
+  const barrelParts = []
+  const addB = (mesh, mat, pos, rot) => {
+    mesh.material = mat;  mesh.isPickable = false;  mesh.parent = barrelRoot
+    mesh.position.set(pos[0], pos[1], pos[2])
+    if (rot) mesh.rotation.set(rot[0]||0, rot[1]||0, rot[2]||0)
+    barrelParts.push(mesh)
+    return mesh
+  }
+
+  const barrelLen = 2.4 * BARREL_S
+  const breechOffset = 0.2 * BARREL_S    // how far behind the pivot the barrel's rear face sits
+  addB(BABYLON.MeshBuilder.CreateCylinder('cannonBarrel',
+    { height:barrelLen, diameterTop:0.32*BARREL_S, diameterBottom:0.60*BARREL_S, tessellation:20 }, scene),
+    matBronze, [0, 0, barrelLen/2 - breechOffset], [Math.PI/2, 0, 0])
+
+  const cascabelZ = -0.35 * BARREL_S
+  addB(BABYLON.MeshBuilder.CreateSphere('cannonCascabel', { diameter:0.26*BARREL_S, segments:10 }, scene),
+    matBronze, [0, 0, cascabelZ])
+
+  const trunnionZ = 0.15 * BARREL_S
+  addB(BABYLON.MeshBuilder.CreateCylinder('cannonTrunnionL', { height:0.38*BARREL_S, diameter:0.18*BARREL_S, tessellation:10 }, scene),
+    matBronze, [-0.30*BARREL_S, 0, trunnionZ], [0, 0, Math.PI/2])
+  addB(BABYLON.MeshBuilder.CreateCylinder('cannonTrunnionR', { height:0.38*BARREL_S, diameter:0.18*BARREL_S, tessellation:10 }, scene),
+    matBronze, [ 0.30*BARREL_S, 0, trunnionZ], [0, 0, Math.PI/2])
+
+  const muzzleTip = barrelLen - breechOffset   // distance from the barrel's own pivot to its front face
+
+  // ── Mount point + body depth, solved together: the body's back/front
+  // faces are placed so the cascabel pokes out the back and the muzzle
+  // pokes out the front by the given exposure amounts, given the
+  // barrel's own (fixed) length from cascabel to muzzle tip.
+  const REAR_EXPOSURE  = 0.15 * BARREL_S   // how far the cascabel shows behind the block
+  const FRONT_EXPOSURE = 0.35 * BARREL_S   // how far the muzzle shows in front of the block
+  const barrelSpan = muzzleTip - cascabelZ         // cascabel tip to muzzle tip, pivot-relative
+  const BODY_DEPTH = barrelSpan - REAR_EXPOSURE - FRONT_EXPOSURE
+
+  addC(BABYLON.MeshBuilder.CreateBox('cannonBody', { width:BODY_W, height:BODY_H, depth:BODY_DEPTH }, scene),
+    matCarriage, [0, BODY_Y, BODY_Z])
+
+  // Trunnions sit level with the block's top surface (half the trunnion
+  // sunk into the wood, half above it) — the pivot Y IS the trunnion
+  // axis height, since trunnions sit at barrel-local y=0.
+  const mountY = BODY_Y + BODY_H/2
+  // Pivot Z solved from the block's back face + the rear exposure amount
+  // (equivalently front face − front exposure — same value either way).
+  const mountZ = (BODY_Z - BODY_DEPTH/2) - REAR_EXPOSURE - cascabelZ
+  barrelRoot.position.set(0, mountY, mountZ)   // fixed, relative to the carriage — see comment above
+
+  return {
+    carriageRoot, carriageParts, barrelRoot, barrelParts, muzzleTip, mountY, mountZ,
+    trailY: TRAIL_REAR_Y, trailZ: TRAIL_REAR_Z,   // exposed so the mounted gunner can be stood there
+  }
+}
+
+// Only ever called on the client that locally owns the mounting potato
+// (the player themself — bots never mount, same as guns). Just requests;
+// the server arbitrates and cannonHolder actually updates in
+// Net.onWeaponPickup once it confirms who really got it.
+function claimCannon(p) {
+  if (cannonHolder !== null) return
+  Net.sendWeaponPickupRequest('cannon')
+}
+
+// Unlike the guns, dismounting does NOT reset the cannon's position/aim —
+// it's a persistent, towable structure, not a consumable pickup, so it
+// stays exactly where it was left.
+function returnCannonMount(broadcast) {
+  cannonHolder = null
+  if (broadcast) Net.sendWeaponReturn('cannon')
+}
+
+// Getting hit/launched while mounted force-dismounts — mirrors
+// dropBlunderbussIfHeld/dropMusketIfHeld, called from the same spots.
+function dismountCannonIfMounted(victim) {
+  if (cannonHolder === victim.idx) returnCannonMount(true)
+}
+
+// The carriage's current DISPLAYED yaw: while firing, horizontal aim now
+// swings the whole carriage (not just the barrel — see updateMountedPlayer),
+// so it's just cannon.yaw. While towing, aiming is disabled and the
+// carriage instead tracks the tow direction, same as before.
+function getCannonEffectiveYaw() {
+  return (cannon.mode === 'fire') ? cannon.yaw : cannon.carriageYaw
+}
+
+// True world position of the barrel's own pivot (trunnion axis) — pinned
+// to the body block's own local coordinates (see buildCannonMesh's
+// mountY/mountZ) and rotated by the carriage's current displayed yaw so
+// it's correct whether that yaw is coming from aiming or from towing.
+function getCannonMountWorld() {
+  const yaw = getCannonEffectiveYaw()
+  const s = Math.sin(yaw), c = Math.cos(yaw)
+  return {
+    x: cannon.px + s * cannonMesh.mountZ,
+    y: cannon.py + CANNON_CARRIAGE_Y_OFFSET + cannonMesh.mountY,
+    z: cannon.pz + c * cannonMesh.mountZ,
+  }
+}
+
+// Where the mounted gunner's own potato model stands while firing — just
+// above the trail crosspiece, rotating with the carriage as it aims.
+function getCannonGunnerStandWorld() {
+  const yaw = getCannonEffectiveYaw()
+  const s = Math.sin(yaw), c = Math.cos(yaw)
+  return {
+    x: cannon.px + s * cannonMesh.trailZ,
+    y: cannon.py + CANNON_CARRIAGE_Y_OFFSET + cannonMesh.trailY + HALF_H,
+    z: cannon.pz + c * cannonMesh.trailZ,
+  }
+}
+
+// World-space muzzle position + aim direction, derived purely from the
+// shared `cannon` object (yaw/pitch), not from the driver's own body.
+function getCannonMuzzle() {
+  const dir = fwd3(cannon.yaw, cannon.pitch)
+  const mount = getCannonMountWorld()
+  const tip = cannonMesh.muzzleTip
+  return {
+    pos: new BABYLON.Vector3(mount.x + dir.x*tip, mount.y + dir.y*tip, mount.z + dir.z*tip),
+    dir,
+  }
+}
+
+// Fires a real simulated projectile — not hitscan. Only the shooter's
+// own client tracks it for collisions (see the `cannonballs` comment
+// above); direct hit + splash are resolved whenever/wherever it actually
+// lands, via resolveCannonImpact(), not instantly here.
+function fireCannon(atk) {
+  const { pos:muzzle, dir } = getCannonMuzzle()
+  Net.sendCannonFired(muzzle, dir, atk.idx)
+  spawnCannonball(muzzle, dir, atk.idx, true)
+  spawnMuzzleSmoke(muzzle)
+}
+
+function spawnCannonball(muzzle, dir, ownerSlot, authoritative) {
+  const mesh = BABYLON.MeshBuilder.CreateSphere('cannonball', { diameter:CANNON_BALL_R*2, segments:10 }, scene)
+  mesh.material = cannonballMat
+  mesh.isPickable = false
+  mesh.position.set(muzzle.x, muzzle.y, muzzle.z)
+  cannonballs.push({
+    mesh,
+    x:muzzle.x, y:muzzle.y, z:muzzle.z,
+    vx:dir.x*CANNON_BALL_SPEED, vy:dir.y*CANNON_BALL_SPEED, vz:dir.z*CANNON_BALL_SPEED,
+    ownerSlot, authoritative,
+    startX:muzzle.x, startY:muzzle.y, startZ:muzzle.z,
+  })
+}
+
+// Applies direct-hit + splash force wherever the ball actually stopped
+// (a player, the ground, or max range) and broadcasts the outcome — same
+// message shape whether it hit someone or just landed on the ground.
+function resolveCannonImpact(ball, target, impact, normal) {
+  const atk = potatoes[ball.ownerSlot]
+  const origin = { px:ball.startX, py:ball.startY, pz:ball.startZ }
+  let targetPayload = null
+
+  if (target && atk) {
+    launchPotato(target, origin, CANNON_DIRECT_MULT_BASE * hostSettings.bbMult)
+    atk.launches++
+    targetPayload = { slot:target.idx, vx:target.vx, vy:target.vy, vz:target.vz, avx:target.avx, avy:target.avy, avz:target.avz }
+    if (atk.isPlayer) flashHitMarker()
+  }
+
+  // Splash — everyone else (excluding the direct-hit target, who already
+  // got the bigger number) within CANNON_AOE_R of the impact point.
+  const affected = []
+  for (const t of potatoes) {
+    if (t === target || t.isRagdoll) continue
+    const dx=t.px-impact.px, dy=t.py-impact.py, dz=t.pz-impact.pz
+    if (dx*dx+dy*dy+dz*dz < CANNON_AOE_R*CANNON_AOE_R) {
+      launchPotato(t, impact, CANNON_SPLASH_MULT_BASE * hostSettings.spatulaMult)
+      if (atk) atk.launches++
+      affected.push({ slot:t.idx, vx:t.vx, vy:t.vy, vz:t.vz, avx:t.avx, avy:t.avy, avz:t.avz })
+    }
+  }
+
+  Net.sendCannonExplode(origin, impact, targetPayload, affected, ball.ownerSlot, normal)
+  playCannonImpactFX(impact, normal)
+}
+
+// Visuals + sound only — the real thing (force) has already happened by
+// the time this plays, since the ball's own flight WAS the delay now.
+function playCannonImpactFX(impact, normal) {
+  spawnCannonBlast(impact, normal || { x:0, y:1, z:0 })
+  playSheepBoomSound()
+}
+
+// Steps every in-flight cannonball. Ones we fired ourselves check for
+// collisions each step and resolve on impact; everyone else's balls are
+// just a visual replica animated from their own cannonFired broadcast,
+// with no collision-checking of their own — they get snapped to the
+// real outcome the instant the shooter's cannonExplode arrives (see
+// Net.onCannonExplode), so nothing here needs to guess when to stop.
+function updateCannonballs(dt) {
+  for (let i = cannonballs.length - 1; i >= 0; i--) {
+    const b = cannonballs[i]
+    b.vy -= CANNON_BALL_GRAVITY * dt
+    b.x += b.vx * dt;  b.y += b.vy * dt;  b.z += b.vz * dt
+    b.mesh.position.set(b.x, b.y, b.z)
+
+    if (!b.authoritative) continue   // remote replica — no collision logic, just visual
+
+    let hitTarget = null
+    for (const t of potatoes) {
+      if (t.idx === b.ownerSlot || t.isRagdoll) continue
+      const dx=t.px-b.x, dy=t.py-b.y, dz=t.pz-b.z
+      if (dx*dx+dy*dy+dz*dz < (CANNON_BALL_R+CAP_R)*(CANNON_BALL_R+CAP_R)) { hitTarget = t; break }
+    }
+
+    const traveled = len3({ x:b.x-b.startX, y:b.y-b.startY, z:b.z-b.startZ })
+    const floorY = groundY(b.x, b.y, b.z)
+    const hitGround = b.y <= floorY
+    const maxRange  = traveled > CANNON_RANGE
+
+    if (hitTarget || hitGround || maxRange) {
+      // A direct player hit or an open-air max-range fizzle has no real
+      // "surface" to be perpendicular to — default to straight up.
+      // A ground hit uses the actual (possibly ramp-tilted) face normal.
+      const impact = hitTarget
+        ? { px:hitTarget.px, py:hitTarget.py, pz:hitTarget.pz }
+        : { px:b.x, py:Math.max(b.y, floorY), pz:b.z }
+      const normal = hitGround && !hitTarget ? groundNormal(b.x, b.y, b.z) : { x:0, y:1, z:0 }
+      resolveCannonImpact(b, hitTarget, impact, normal)
+      b.mesh.dispose()
+      cannonballs.splice(i, 1)
+    }
+  }
+}
+
+function updateCannonVisual() {
+  // Horizontal aim now swings the WHOLE carriage (not just the barrel) —
+  // getCannonEffectiveYaw() gives aim-yaw while firing, tow-direction
+  // while towing. The barrel is a child of the carriage now, so it only
+  // ever needs its own local pitch; position is fixed (set once in
+  // buildCannonMesh) and inherited automatically through the scene graph.
+  cannonMesh.carriageRoot.position.set(cannon.px, cannon.py + CANNON_CARRIAGE_Y_OFFSET, cannon.pz)
+  cannonMesh.carriageRoot.rotation.set(0, getCannonEffectiveYaw(), 0)
+  cannonMesh.barrelRoot.rotation.set((cannon.mode === 'fire') ? cannon.pitch : 0, 0, 0)
+}
+
+// ═══════════════════════════════════════════════════════
+//  INPUT
+//  Click starts the match immediately — no pointer-lock dependency.
+//  Pointer lock is requested as an optional enhancement for clean
+//  mouse capture. If denied, relative delta-tracking is the fallback.
+// ═══════════════════════════════════════════════════════
+const K = {}
+let plYaw=0, plPitch=0, locked=false, gameStarted=false
+let lmbDown=false, rmbDown=false, lmbHeld=false
+let fKeyHeld=false, eKeyHeld=false   // cannon mount/dismount (F) and tow-toggle (E) edge-detection
+let prevMX=null, prevMY=null
+
+let rebindingAction = null   // set while waiting for the next keypress to capture as a new bind
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Tab') { toggleSettingsPanel(); e.preventDefault(); return }
+  if (rebindingAction) {
+    settings.binds[rebindingAction] = e.code
+    rebindingAction = null
+    renderKeybindList()
+    e.preventDefault()
+    return
+  }
+  K[e.code]=true;  e.preventDefault()
+})
+document.addEventListener('keyup',   e => { K[e.code]=false })
+
+canvas.addEventListener('click', () => {
+  if (!gameStarted && Net.ready && !matchRunning) {
+    if (Net.isHost) {
+      gameStarted = true
+      const cornerIdx = Math.floor(Math.random() * MU_SPAWNS.length)
+      startMatch(cornerIdx)
+      Net.sendMatchStart(cornerIdx)
+      startMusic()
+    } else {
+      setLobbyMessage('WAITING FOR HOST', "Only the host may pass. Nobody expects the match to start early.\nHang tight — it'll begin any second.")
+    }
+  }
+  try { canvas.requestPointerLock() } catch(_) {}
+})
+document.addEventListener('pointerlockchange', () => {
+  locked = document.pointerLockElement === canvas
+})
+document.addEventListener('mousemove', e => {
+  const settingsOpen = !settingsPanelEl.classList.contains('hidden')
+  if (!settingsOpen) {
+    // While mounted and aiming, the mouse drives the CANNON's aim instead
+    // of the player's own look direction, at a fixed sensitivity
+    // independent of the player's own settings.sensitivity slider.
+    const mountedFiring = (Net.mySlot !== null && cannonHolder === Net.mySlot && cannon.mode === 'fire')
+    if (mountedFiring) {
+      if (locked) {
+        cannon.yaw   += e.movementX * 0.0018 * CANNON_SENS_MULT
+        cannon.pitch += e.movementY * 0.0018 * CANNON_SENS_MULT
+      } else if (gameStarted && prevMX !== null) {
+        cannon.yaw   += (e.clientX - prevMX) * 0.003 * CANNON_SENS_MULT
+        cannon.pitch += (e.clientY - prevMY) * 0.003 * CANNON_SENS_MULT
+      }
+      cannon.pitch = Math.max(CANNON_PITCH_MIN, Math.min(CANNON_PITCH_MAX, cannon.pitch))
+    } else if (locked) {
+      plYaw   += e.movementX * 0.0018 * settings.sensitivity
+      plPitch += e.movementY * 0.0018 * settings.sensitivity
+    } else if (gameStarted && prevMX !== null) {
+      plYaw   += (e.clientX - prevMX) * 0.003 * settings.sensitivity
+      plPitch += (e.clientY - prevMY) * 0.003 * settings.sensitivity
+    }
+  }
+  prevMX = e.clientX;  prevMY = e.clientY
+  plPitch = Math.max(-1.30, Math.min(1.30, plPitch))
+})
+// Capture phase + Pointer Events fallback: some browser extensions / OS
+// input layers call stopPropagation() on bubble-phase mouse events, which
+// would otherwise silently eat these. Capture-phase listeners run before
+// that can happen, and pointerdown/up is a second, independent event path.
+let sfxCtx = null
+function unlockSfxAudio() {
+  if (sfxCtx) { if (sfxCtx.state === 'suspended') sfxCtx.resume(); return }
+  const AC = window.AudioContext || window.webkitAudioContext
+  if (AC) sfxCtx = new AC()
+}
+
+// Procedurally synthesized — a low thump + filtered noise crack — rather
+// than an embedded audio file, so it stays tiny and needs no extra asset.
+function playBangSound() {
+  if (!sfxCtx) return
+  const ctx = sfxCtx, now = ctx.currentTime
+
+  const bufLen = Math.floor(ctx.sampleRate * 0.22)
+  const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate)
+  const data = buf.getChannelData(0)
+  for (let i=0; i<bufLen; i++) data[i] = (Math.random()*2-1) * Math.pow(1 - i/bufLen, 2)
+
+  const noise = ctx.createBufferSource()
+  noise.buffer = buf
+  const noiseFilter = ctx.createBiquadFilter()
+  noiseFilter.type = 'lowpass'
+  noiseFilter.frequency.setValueAtTime(3200, now)
+  noiseFilter.frequency.exponentialRampToValueAtTime(300, now + 0.20)
+  const noiseGain = ctx.createGain()
+  noiseGain.gain.setValueAtTime(0.55, now)
+  noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22)
+  noise.connect(noiseFilter).connect(noiseGain).connect(ctx.destination)
+
+  const thump = ctx.createOscillator()
+  thump.type = 'sine'
+  thump.frequency.setValueAtTime(115, now)
+  thump.frequency.exponentialRampToValueAtTime(35, now + 0.16)
+  const thumpGain = ctx.createGain()
+  thumpGain.gain.setValueAtTime(0.5, now)
+  thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18)
+  thump.connect(thumpGain).connect(ctx.destination)
+
+  noise.start(now); noise.stop(now + 0.22)
+  thump.start(now); thump.stop(now + 0.18)
+}
+
+// A separate, punchier impact sound for confirmed blunderbuss hits —
+// deliberately distinct from the fire/bang sound above. Deep body +
+// a very short filtered "smack" texture, no bright crack or long tail.
+function playThudSound() {
+  if (!sfxCtx) return
+  const ctx = sfxCtx, now = ctx.currentTime
+
+  const body = ctx.createOscillator()
+  body.type = 'sine'
+  body.frequency.setValueAtTime(180, now)
+  body.frequency.exponentialRampToValueAtTime(55, now + 0.09)
+  const bodyGain = ctx.createGain()
+  bodyGain.gain.setValueAtTime(0.7, now)
+  bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14)
+  body.connect(bodyGain).connect(ctx.destination)
+
+  const bufLen = Math.floor(ctx.sampleRate * 0.06)
+  const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate)
+  const data = buf.getChannelData(0)
+  for (let i=0; i<bufLen; i++) data[i] = (Math.random()*2-1) * Math.pow(1 - i/bufLen, 3)
+  const smack = ctx.createBufferSource()
+  smack.buffer = buf
+  const smackFilter = ctx.createBiquadFilter()
+  smackFilter.type = 'lowpass'
+  smackFilter.frequency.setValueAtTime(900, now)
+  const smackGain = ctx.createGain()
+  smackGain.gain.setValueAtTime(0.35, now)
+  smackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07)
+  smack.connect(smackFilter).connect(smackGain).connect(ctx.destination)
+
+  body.start(now);  body.stop(now + 0.14)
+  smack.start(now); smack.stop(now + 0.07)
+}
+
+// A big boom (same family as the bang/thud, just bigger and longer) plus
+// a short pitch-bent "baa" — the Ministry insists it's for science.
+function playSheepBoomSound() {
+  if (!sfxCtx) return
+  const ctx = sfxCtx, now = ctx.currentTime
+
+  // Boom — deep, long decay
+  const boom = ctx.createOscillator()
+  boom.type = 'sine'
+  boom.frequency.setValueAtTime(90, now)
+  boom.frequency.exponentialRampToValueAtTime(28, now + 0.35)
+  const boomGain = ctx.createGain()
+  boomGain.gain.setValueAtTime(1.8, now)
+  boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55)
+  boom.connect(boomGain).connect(ctx.destination)
+
+  // Noise crack layer, bigger than the blunderbuss's
+  const bufLen = Math.floor(ctx.sampleRate * 0.4)
+  const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate)
+  const data = buf.getChannelData(0)
+  for (let i=0; i<bufLen; i++) data[i] = (Math.random()*2-1) * Math.pow(1 - i/bufLen, 1.5)
+  const noise = ctx.createBufferSource()
+  noise.buffer = buf
+  const noiseFilter = ctx.createBiquadFilter()
+  noiseFilter.type = 'lowpass'
+  noiseFilter.frequency.setValueAtTime(2600, now)
+  noiseFilter.frequency.exponentialRampToValueAtTime(200, now + 0.4)
+  const noiseGain = ctx.createGain()
+  noiseGain.gain.setValueAtTime(1.2, now)
+  noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4)
+  noise.connect(noiseFilter).connect(noiseGain).connect(ctx.destination)
+
+  // "Baa" — a short pitch-bent tone, starts right after the boom
+  const baaStart = now + 0.12
+  const baa = ctx.createOscillator()
+  baa.type = 'sawtooth'
+  baa.frequency.setValueAtTime(310, baaStart)
+  baa.frequency.linearRampToValueAtTime(260, baaStart + 0.08)
+  baa.frequency.linearRampToValueAtTime(340, baaStart + 0.16)
+  baa.frequency.linearRampToValueAtTime(220, baaStart + 0.30)
+  const baaFilter = ctx.createBiquadFilter()
+  baaFilter.type = 'bandpass'
+  baaFilter.frequency.setValueAtTime(700, baaStart)
+  baaFilter.Q.value = 1.2
+  const baaGain = ctx.createGain()
+  baaGain.gain.setValueAtTime(0.0001, baaStart)
+  baaGain.gain.exponentialRampToValueAtTime(0.5, baaStart + 0.04)
+  baaGain.gain.exponentialRampToValueAtTime(0.001, baaStart + 0.32)
+  baa.connect(baaFilter).connect(baaGain).connect(ctx.destination)
+
+  boom.start(now);  boom.stop(now + 0.55)
+  noise.start(now); noise.stop(now + 0.4)
+  baa.start(baaStart); baa.stop(baaStart + 0.32)
+}
+
+// Played once when the sheep appears — a real recorded clip instead of the
+// old synthesized "maaaaaaa" + hoof taps.
+const sheepSpawnAudio = new Audio('sheep-spawn.mp3')
+sheepSpawnAudio.volume = 0.9
+function playSheepSpawnSound() {
+  sheepSpawnAudio.currentTime = 0
+  sheepSpawnAudio.play().catch(() => {})
+}
+
+const handleDown = (btn) => {
+  unlockSfxAudio()
+  if (!settingsPanelEl.classList.contains('hidden')) return
+  if (btn===0) lmbDown=true;  if (btn===2) rmbDown=true
+}
+const handleUp   = (btn) => { if (btn===0) lmbDown=false; if (btn===2) rmbDown=false }
+
+document.addEventListener('mousedown', e => handleDown(e.button), true)
+document.addEventListener('mouseup',   e => handleUp(e.button),   true)
+document.addEventListener('pointerdown', e => handleDown(e.button), true)
+document.addEventListener('pointerup',   e => handleUp(e.button),   true)
+canvas.addEventListener('contextmenu', e => e.preventDefault())
+
+// Scroll wheel (or the weaponNext/weaponPrev keybinds) cycles through
+// whichever weapons you actually possess — spatula is always available;
+// blunderbuss/musket only appear in the cycle once you've picked each one
+// up. Scroll up / weaponPrev = previous, down / weaponNext = next.
+const WEAPON_ORDER = ['spatula', 'blunderbuss', 'musket']
+let wKeyNextHeld = false, wKeyPrevHeld = false
+function availableWeapons(p) {
+  return WEAPON_ORDER.filter(w =>
+    w === 'spatula' ||
+    (w === 'blunderbuss' && p.hasBlunderbuss) ||
+    (w === 'musket' && p.hasMusket)
+  )
+}
+function cycleActiveWeapon(p, dir) {
+  const avail = availableWeapons(p)
+  if (avail.length <= 1) { p.activeWeapon = 'spatula'; return }
+  let idx = avail.indexOf(p.activeWeapon)
+  if (idx === -1) idx = 0
+  idx = (idx + dir + avail.length) % avail.length
+  p.activeWeapon = avail[idx]
+}
+document.addEventListener('wheel', e => {
+  if (!settingsPanelEl.classList.contains('hidden')) return   // let the panel scroll normally
+  if (Net.mySlot === null) return
+  const p = potatoes[Net.mySlot]
+  if (!p) return
+  cycleActiveWeapon(p, e.deltaY < 0 ? -1 : 1)
+  e.preventDefault()
+}, { passive:false })
+
+// ═══════════════════════════════════════════════════════
+//  CUSTOM PHYSICS
+//  Ground height is sampled by firing a downward ray against
+//  all isStatic meshes (works on flat floors, box tops, and
+//  angled ramp surfaces automatically).
+// ═══════════════════════════════════════════════════════
+
+// Returns the world-Y of the highest static surface directly below (px,pz).
+function groundY(px, py, pz) {
+  const ray = new BABYLON.Ray(
+    new BABYLON.Vector3(px, py + 0.8, pz),
+    BABYLON.Vector3.Down(),
+    25
+  )
+  const hit = scene.pickWithRay(ray, m => m.metadata && m.metadata.isStatic)
+  return (hit && hit.hit) ? hit.pickedPoint.y : 0
+}
+
+// Surface normal at whatever's directly below (px,py,pz) — same raycast
+// as groundY, but returns the face direction too (correctly tilted on
+// ramps) so an impact effect can be aimed "perpendicular to the surface"
+// instead of always straight up. Defaults to straight up if there's no
+// static geometry underneath (e.g. mid-air).
+function groundNormal(px, py, pz) {
+  const ray = new BABYLON.Ray(
+    new BABYLON.Vector3(px, py + 0.8, pz),
+    BABYLON.Vector3.Down(),
+    25
+  )
+  const hit = scene.pickWithRay(ray, m => m.metadata && m.metadata.isStatic)
+  if (hit && hit.hit) {
+    const n = hit.getNormal(true)
+    if (n && n.length() > 0.01) return { x:n.x, y:n.y, z:n.z }
+  }
+  return { x:0, y:1, z:0 }
+}
+
+// Returns the outward normal of the first static wall within WALL_DIST.
+function wallNormal(px, py, pz) {
+  const WALL_DIST = CAP_R + 0.28
+  for (const [dx, dz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+    const ray = new BABYLON.Ray(
+      new BABYLON.Vector3(px, py, pz),
+      new BABYLON.Vector3(dx, 0, dz),
+      WALL_DIST
+    )
+    const hit = scene.pickWithRay(ray, m => m.metadata && m.metadata.isStatic)
+    if (hit && hit.hit) return { x:-dx, z:-dz }
+  }
+  return null
+}
+
+// Horizontal capsule push-out against AABB boxes.
+function resolveBoxes(p) {
+  for (const b of AABBS) {
+    const bot = p.py - HALF_H, top = p.py + HALF_H
+    if (bot >= b.maxY - 0.06 || top <= b.minY) continue   // no vertical overlap
+
+    const cx = Math.max(b.minX, Math.min(p.px, b.maxX))
+    const cz = Math.max(b.minZ, Math.min(p.pz, b.maxZ))
+    const dx = p.px - cx,  dz = p.pz - cz
+    const d2 = dx*dx + dz*dz
+    if (d2 >= CAP_R * CAP_R) continue
+
+    const dist = Math.sqrt(d2) || 0.001
+    const nx = dx/dist,  nz = dz/dist,  pen = CAP_R - dist
+    p.px += nx * pen
+    p.pz += nz * pen
+    const vdn = p.vx*nx + p.vz*nz
+    if (vdn < 0) {
+      const rest = p.isRagdoll ? 0.55 : 0
+      p.vx -= (1+rest)*vdn*nx
+      p.vz -= (1+rest)*vdn*nz
+    }
+  }
+}
+
+function physicsStep(p, dt) {
+  // Gravity
+  p.vy -= GRAVITY * hostSettings.gravityMult * dt
+
+  // Integrate
+  p.px += p.vx * dt
+  p.py += p.vy * dt
+  p.pz += p.vz * dt
+
+  // Ragdoll tumble + slow drag
+  if (p.isRagdoll) {
+    p.rx += p.avx * dt
+    p.ry += p.avy * dt
+    p.rz += p.avz * dt
+    const ad = Math.pow(0.88, dt * 60)
+    p.avx *= ad;  p.avy *= ad;  p.avz *= ad
+    const ld = Math.pow(0.995, dt * 60)
+    p.vx  *= ld;  p.vz  *= ld
+  }
+
+  // Ground collision
+  const gY   = groundY(p.px, p.py, p.pz)
+  const minY = gY + (p.isRagdoll ? CAP_R : HALF_H)
+  p.grounded = (p.py - minY) <= 0.14
+
+  if (p.py < minY) {
+    p.py = minY
+    if (p.vy < 0) {
+      if (p.isRagdoll) {
+        p.vy  = -p.vy * 0.60
+        p.vx *= 0.78
+        p.vz *= 0.78
+        if (Math.abs(p.vy) < 0.8) p.vy = 0
+        p.avx += (Math.random()-.5) * 4
+        p.avz += (Math.random()-.5) * 4
+      } else {
+        p.vy = 0
+      }
+    }
+  }
+
+  // Arena perimeter walls
+  const bounce = p.isRagdoll ? 0.58 : 0
+  // East side: same "can't use a simple clamp" problem as the shared
+  // wall, now that arena 3 exists below/beyond it. The east walls of
+  // arenas 1 and 2 got the same real 3D collision treatment (see
+  // buildArena) so a launched player above their top just isn't
+  // touching them anymore; this clamp now only bounds arena 3's own
+  // outer edge, not the original wall's position.
+  if (p.px >  BOUND3) { p.px =  BOUND3; if (p.vx > 0) p.vx = -p.vx * bounce }
+  if (p.px < -BOUND) { p.px = -BOUND; if (p.vx < 0) p.vx = -p.vx * bounce }
+  if (p.pz < -BOUND) { p.pz = -BOUND; if (p.vz < 0) p.vz = -p.vz * bounce }
+  // Note: no clamp for the shared north wall anymore — it has real 3D box
+  // collision instead (see buildArena + resolveBoxes below), since a simple
+  // position clamp can't tell which side of the wall you're already on and
+  // would yank you back to arena 1 the moment you dropped below its top,
+  // even after legitimately crossing into arena 2.
+  if (p.pz > BOUND2_Z) { p.pz = BOUND2_Z; if (p.vz > 0) p.vz = -p.vz * bounce }
+
+  // Box-side push-out
+  resolveBoxes(p)
+
+  // Safety net — shouldn't happen but prevents escaping the world.
+  // Threshold is derived from ARENA3_Y (the deepest legitimate floor in
+  // the game) with an 8-unit buffer below it, not a bare magic number —
+  // this was hardcoded to -8 before arena 3 existed, which was fine while
+  // y=0 was the lowest legitimate floor, but silently became a bug the
+  // moment arena 3's floor (y=-12) and the branch ramp down to it existed:
+  // anyone descending past -8 was getting caught by this and yanked back
+  // to their spawn, which read exactly like a teleport-to-the-starting-
+  // arena bug even though the actual mechanism has nothing to do with the
+  // tunnel's own (unrelated, deliberately-not-fixed) clip-to-top quirk.
+  if (p.py < ARENA3_Y - 8) {
+    p.px = SPAWNS[p.idx][0];  p.py = 4;  p.pz = SPAWNS[p.idx][2]
+    p.vx = p.vy = p.vz = 0;  p.isRagdoll = false
+    p.rx = p.ry = p.rz = 0;  p.avx = p.avy = p.avz = 0
+  }
+}
+
+function tryRecover(p) {
+  if (!p.isRagdoll) return
+  const spd = Math.sqrt(p.vx*p.vx + p.vy*p.vy + p.vz*p.vz)
+  if (spd < RECV_SPD && p.grounded) {
+    p.isRagdoll = false
+    p.vx=p.vy=p.vz = 0
+    p.rx=p.ry=p.rz = 0
+    p.avx=p.avy=p.avz = 0
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  COMBAT
+// ═══════════════════════════════════════════════════════
+function startAttack(p) {
+  if (p.atkCD > 0 || p.isRagdoll) return
+  if (p.isSprinting && p.grounded) return
+  p.isAttacking = true;  p.attackTimer = ATK_DUR;  p.atkHit = false
+}
+
+function sweepHits(atk) {
+  if (!atk.isAttacking || atk.atkHit) return
+  const af = fwd(atk.yaw)
+  for (const t of potatoes) {
+    if (t===atk || t.isRagdoll) continue
+    const dt = { x:t.px-atk.px, y:t.py-atk.py, z:t.pz-atk.pz }
+    if (len3(dt) > ATK_RANGE) continue
+    if (dot2(af, norm3(dt)) < ATK_ARC) continue
+
+    // Directional block check
+    if (t.isBlocking) {
+      const toAtk = norm3({x:atk.px-t.px, y:0, z:atk.pz-t.pz})
+      if (dot2(fwd(t.yaw), toAtk) > BLK_COS) {
+        // Block success — bounce the attacker back and swap guard side (SoT-style parry)
+        t.blockSide *= -1
+        const bd = norm3({x:-af.x, y:0.4, z:-af.z})
+        atk.vx+=bd.x*10;  atk.vy+=bd.y*10;  atk.vz+=bd.z*10
+        atk.isAttacking=false;  atk.atkCD=1.0;  atk.atkHit=false
+        return
+      }
+    }
+
+    // Hit — launch the victim
+    launchPotato(t, atk, hostSettings.spatulaMult)
+    atk.launches++;  atk.isAttacking=false;  atk.atkHit=true;  atk.atkCD=0
+    Net.sendHit(t.idx, { vx:t.vx, vy:t.vy, vz:t.vz, avx:t.avx, avy:t.avy, avz:t.avz })
+    if (atk.isPlayer) flashHitMarker()
+    break
+  }
+}
+
+function launchPotato(victim, atk, forceMult=1) {
+  const d = norm3({x:victim.px-atk.px, y:0.65, z:victim.pz-atk.pz})
+  victim.vx = d.x * LAUNCH_F * forceMult
+  victim.vy = d.y * LAUNCH_F * forceMult
+  victim.vz = d.z * LAUNCH_F * forceMult
+  victim.avx = (Math.random()-.5) * 14
+  victim.avy = (Math.random()-.5) * 14
+  victim.avz = (Math.random()-.5) * 14
+  victim.isRagdoll = true
+  dropBlunderbussIfHeld(victim)
+  dropMusketIfHeld(victim)
+  dismountCannonIfMounted(victim)
+}
+
+// ═══════════════════════════════════════════════════════
+//  SPATULA VISUAL
+// ═══════════════════════════════════════════════════════
+function updateSpat(p) {
+  if (!p.slotActive || p.isRagdoll || p.activeWeapon !== 'spatula' || (cannonHolder === p.idx && cannon.mode === 'fire')) { p.sHead.isVisible=false; return }
+  p.sHead.isVisible = true
+  const yaw   = p.isPlayer ? plYaw   : p.yaw
+  const pitch = p.isPlayer ? plPitch : p.pitch
+  const sy=Math.sin(yaw), cy=Math.cos(yaw)
+
+  if (p.isBlocking) {
+    const bs = p.blockSide
+    p.sHead.position.set(
+      p.px + sy*0.62,
+      p.py + 0.26,
+      p.pz + cy*0.62
+    )
+    p.sHead.rotation.set(-Math.PI / 7, yaw + Math.PI / 2 * bs, 0)
+    return
+  }
+
+  if (p.isAttacking) {
+    const t     = 1 - p.attackTimer / ATK_DUR   // 0 → 1 as swing progresses
+    // Horizontal slap: spatula starts to the right, sweeps across to the left.
+    // side > 0 = player's right  (cy, 0, -sy),  side < 0 = player's left
+    const side  = 0.55 - t * 1.15               // +0.55 right → -0.60 left
+    const lunge = Math.sin(t * Math.PI) * 0.20  // forward pop peaks at midswing
+    p.sHead.position.set(
+      p.px + sy*(0.65 + lunge) + cy*side,
+      p.py + 0.22,
+      p.pz + cy*(0.65 + lunge) - sy*side
+    )
+    // Face tilts toward the enemy; yaw tracks the sweep direction
+    p.sHead.rotation.set(-Math.PI / 5, yaw + (0.55 - t*1.15), 0)
+    return
+  }
+
+  // Resting position
+  p.sHead.position.set(
+    p.px + sy*0.74 + cy*0.26,
+    p.py + 0.20 - Math.sin(pitch)*0.38,
+    p.pz + cy*0.74 - sy*0.26
+  )
+  p.sHead.rotation.set(pitch*0.5, yaw, 0)
+}
+
+// ═══════════════════════════════════════════════════════
+//  MESH → RENDER SYNC
+// ═══════════════════════════════════════════════════════
+function syncMeshes() {
+  const dt = Math.min(engine.getDeltaTime() / 1000, 0.05)
+  for (const p of potatoes) {
+    // Locally-owned slots already manage attackTimer inside startAttack/updatePlayer/
+    // updateBot. Remote-mirrored slots only get isAttacking as a boolean over the
+    // network, so fake a matching countdown here purely for the swing animation.
+    if (!isLocallyOwned(p.idx)) {
+      if (p.isAttacking) {
+        if (p._remoteAtkWasIdle !== false) p.attackTimer = ATK_DUR
+        p.attackTimer = Math.max(0, p.attackTimer - dt)
+        p._remoteAtkWasIdle = false
+      } else {
+        p._remoteAtkWasIdle = true
+      }
+    }
+    p.mesh.position.set(p.px, p.py, p.pz)
+    p.mesh.isVisible = p.slotActive
+    p.mesh.rotationQuaternion = null
+    if (p.isRagdoll) {
+      p.mesh.rotation.set(p.rx, p.ry, p.rz)
+    } else {
+      p.mesh.rotation.set(0, p.isPlayer ? plYaw : p.yaw, 0)
+    }
+    updateSpat(p)
+  }
+}
+
+function followCam() {
+  if (Net.mySlot === null) return
+  const p = potatoes[Net.mySlot]
+  // While mounted and aiming, the camera rides the barrel and looks along
+  // the cannon's own aim, not the player's own (frozen) look direction.
+  if (cannonHolder === Net.mySlot && cannon.mode === 'fire') {
+    const mount = getCannonMountWorld()
+    camera.position.set(mount.x, mount.y, mount.z)
+    camera.rotation.set(cannon.pitch, cannon.yaw, 0)
+    return
+  }
+  camera.position.set(p.px, p.py + 0.65, p.pz)
+  camera.rotation.set(plPitch, plYaw, 0)
+}
+
+// ═══════════════════════════════════════════════════════
+//  PLAYER CONTROLLER
+// ═══════════════════════════════════════════════════════
+function updatePlayer(dt) {
+  const p = potatoes[Net.mySlot]
+  tryRecover(p)
+
+  // p.yaw/p.pitch drive attack direction (sweepHits) and block-facing checks —
+  // keep them in sync with the camera's actual look direction every frame.
+  p.yaw = plYaw
+  p.pitch = plPitch
+
+  if (p.isRagdoll) {
+    physicsStep(p, dt)
+    followCam()
+    Net.sendState(Net.mySlot, p)
+    return
+  }
+
+  // ── Cannon mount / dismount — F toggles either way, at any time,
+  // regardless of fire/tow mode. Only the player's own slot can mount
+  // (bots never do, same as the guns).
+  const fNow = !!K['KeyF']
+  if (fNow && !fKeyHeld) {
+    if (cannonHolder === Net.mySlot) {
+      returnCannonMount(true)
+    } else if (cannonHolder === null) {
+      const dx=p.px-cannon.px, dy=p.py-cannon.py, dz=p.pz-cannon.pz
+      if (dx*dx+dy*dy+dz*dz < CANNON_MOUNT_R*CANNON_MOUNT_R) claimCannon(p)
+    }
+  }
+  fKeyHeld = fNow
+
+  if (cannonHolder === Net.mySlot) {
+    updateMountedPlayer(p, dt)
+    return
+  }
+
+  // Grounded state comes from the END of last frame's physicsStep
+  if (p.grounded) p.hasWallJump = true
+
+  const sy=Math.sin(plYaw), cy=Math.cos(plYaw)
+  const bnd = settings.binds
+  const shift = K[bnd.sprint] || K['ShiftLeft'] || K['ShiftRight']
+  // Sprint works in the air too — jumping while sprinting preserves speed
+  p.isSprinting = !!shift
+
+  const spd = p.isSprinting ? SPRINT : WALK
+  let mx=0, mz=0
+  if (K[bnd.forward] || K['ArrowUp'])    { mx+=sy*spd; mz+=cy*spd }
+  if (K[bnd.back]    || K['ArrowDown'])  { mx-=sy*spd; mz-=cy*spd }
+  if (K[bnd.left]    || K['ArrowLeft'])  { mx-=cy*spd; mz+=sy*spd }
+  if (K[bnd.right]   || K['ArrowRight']) { mx+=cy*spd; mz-=sy*spd }
+
+  // Blend towards desired horizontal velocity (instant on ground, air-controlled in air)
+  if (p.grounded) { p.vx=mx; p.vz=mz }
+  else { p.vx=mx*AIR_CTL+p.vx*(1-AIR_CTL); p.vz=mz*AIR_CTL+p.vz*(1-AIR_CTL) }
+
+  // Jump / wall-jump
+  const spaceNow = K[bnd.jump] || K['Space']
+  if (spaceNow && !p.jumpHeld) {
+    if (p.grounded) {
+      p.vy=JUMP_V; p.jumpHeld=true
+    } else {
+      const wn = wallNormal(p.px, p.py, p.pz)
+      if (wn && p.hasWallJump) {
+        p.vy=JUMP_V*0.88; p.vx+=wn.x*SPRINT*0.72; p.vz+=wn.z*SPRINT*0.72
+        p.hasWallJump=false; p.jumpHeld=true
+      }
+    }
+  }
+  if (!spaceNow) p.jumpHeld = false
+
+  // Pickup: walk onto a weapon's spawn point while it's unheld (host can
+  // disable weapon spawns entirely for a melee-only match)
+  if (hostSettings.weaponSpawnsEnabled) {
+    if (!p.hasBlunderbuss && bbHolder === null) {
+      const dx=p.px-BB_SPAWN[0], dy=p.py-BB_SPAWN[1], dz=p.pz-BB_SPAWN[2]
+      if (dx*dx+dy*dy+dz*dz < BB_PICKUP_R*BB_PICKUP_R) claimBlunderbuss(p)
+    }
+    if (!p.hasMusket && muHolder === null) {
+      const spawn = MU_SPAWNS[muSpawnIdx]
+      const dx=p.px-spawn[0], dy=p.py-spawn[1], dz=p.pz-spawn[2]
+      if (dx*dx+dy*dy+dz*dz < MU_PICKUP_R*MU_PICKUP_R) claimMusket(p)
+    }
+  }
+
+  // Reload timers always tick down in the background regardless of which
+  // weapon is currently equipped — switching away doesn't pause a reload.
+  if (p.bbReload > 0) p.bbReload -= dt
+  if (p.muReload > 0) p.muReload -= dt
+
+  // Attack / block — guns replace melee entirely while equipped; no
+  // blocking is possible while either is the active weapon.
+  const bnd2 = settings.binds
+  const atkKey = bnd2.attack && K[bnd2.attack]
+  const blkKey = bnd2.block && K[bnd2.block]
+  if (p.activeWeapon === 'blunderbuss') {
+    if ((lmbDown||atkKey) && !lmbHeld && p.bbReload <= 0) { fireBlunderbuss(p); p.bbReload = BB_RELOAD }
+    if (!lmbDown && !atkKey) lmbHeld = false
+    else lmbHeld = true
+    p.isBlocking = false
+  } else if (p.activeWeapon === 'musket') {
+    if ((lmbDown||atkKey) && !lmbHeld && p.muReload <= 0) { fireMusket(p); p.muReload = MU_RELOAD }
+    if (!lmbDown && !atkKey) lmbHeld = false
+    else lmbHeld = true
+    p.isBlocking = false
+  } else {
+    if ((lmbDown||atkKey) && !lmbHeld) { startAttack(p); lmbHeld=true }
+    if (!lmbDown && !atkKey) lmbHeld = false
+    p.isBlocking = rmbDown || blkKey
+
+    if (p.atkCD > 0) p.atkCD -= dt
+    if (p.isAttacking) {
+      p.attackTimer -= dt
+      sweepHits(p)
+      if (p.attackTimer <= 0) { p.isAttacking=false; p.atkCD = p.atkHit ? 0 : 1.0 }
+    }
+  }
+
+  // Weapon-cycle keybinds — edge-triggered, same effect as scrolling.
+  const nextKey = bnd2.weaponNext && K[bnd2.weaponNext]
+  const prevKey = bnd2.weaponPrev && K[bnd2.weaponPrev]
+  if (nextKey && !wKeyNextHeld) cycleActiveWeapon(p, 1)
+  if (prevKey && !wKeyPrevHeld) cycleActiveWeapon(p, -1)
+  wKeyNextHeld = !!nextKey
+  wKeyPrevHeld = !!prevKey
+
+  physicsStep(p, dt)
+  followCam()
+  Net.sendState(Net.mySlot, p)
+}
+
+// Mounted control — completely reroutes input while manning the cannon.
+// Fire mode: position frozen, mouse+WASD aim, LMB fires. Tow mode: aiming
+// disabled, reduced movement, and the cannon's real world position is
+// dragged along behind the player (see §7 of the handoff doc).
+function updateMountedPlayer(p, dt) {
+  const eNow = !!K['KeyE']
+  if (eNow && !eKeyHeld) {
+    if (cannon.mode === 'fire') {
+      cannon.mode = 'tow'
+    } else {
+      // Re-entering fire mode: start aiming from wherever the carriage
+      // was just left facing after towing, instead of snapping the whole
+      // cannon back around to a stale old aim angle.
+      cannon.yaw = cannon.carriageYaw
+      cannon.mode = 'fire'
+    }
+  }
+  eKeyHeld = eNow
+
+  if (cannon.reload > 0) cannon.reload = Math.max(0, cannon.reload - dt)
+
+  if (cannon.mode === 'fire') {
+    // Player's own potato is parked just above the trail crosspiece and
+    // follows the carriage around as it aims — weaponry is put away
+    // while mounted (see updateBlunderbuss/updateMusket/updateSpat).
+    const stand = getCannonGunnerStandWorld()
+    p.px = stand.x;  p.py = stand.y;  p.pz = stand.z
+    p.vx = 0;  p.vy = 0;  p.vz = 0
+    const bnd = settings.binds
+    if (K[bnd.forward] || K['ArrowUp'])    cannon.pitch -= CANNON_KEY_RATE * dt
+    if (K[bnd.back]    || K['ArrowDown'])  cannon.pitch += CANNON_KEY_RATE * dt
+    if (K[bnd.left]    || K['ArrowLeft'])  cannon.yaw   -= CANNON_KEY_RATE * dt
+    if (K[bnd.right]   || K['ArrowRight']) cannon.yaw   += CANNON_KEY_RATE * dt
+    cannon.pitch = Math.max(CANNON_PITCH_MIN, Math.min(CANNON_PITCH_MAX, cannon.pitch))
+
+    const atkKey = bnd.attack && K[bnd.attack]
+    const fireKey = lmbDown || atkKey
+    if (fireKey && !lmbHeld && cannon.reload <= 0) { fireCannon(p); cannon.reload = CANNON_RELOAD }
+    lmbHeld = !!fireKey
+  } else {
+    // Tow mode — sprint disabled, jump power ×1/8, move speed ×1/3.
+    const sy=Math.sin(plYaw), cy=Math.cos(plYaw)
+    const bnd = settings.binds
+    const spd = WALK * CANNON_TOW_SPEED_MULT
+    let mx=0, mz=0
+    if (K[bnd.forward] || K['ArrowUp'])    { mx+=sy*spd; mz+=cy*spd }
+    if (K[bnd.back]    || K['ArrowDown'])  { mx-=sy*spd; mz-=cy*spd }
+    if (K[bnd.left]    || K['ArrowLeft'])  { mx-=cy*spd; mz+=sy*spd }
+    if (K[bnd.right]   || K['ArrowRight']) { mx+=cy*spd; mz-=sy*spd }
+    if (p.grounded) { p.vx=mx; p.vz=mz }
+    else { p.vx=mx*AIR_CTL+p.vx*(1-AIR_CTL); p.vz=mz*AIR_CTL+p.vz*(1-AIR_CTL) }
+
+    const spaceNow = K[bnd.jump] || K['Space']
+    if (spaceNow && !p.jumpHeld && p.grounded) { p.vy = JUMP_V * CANNON_TOW_JUMP_MULT; p.jumpHeld=true }
+    if (!spaceNow) p.jumpHeld = false
+
+    physicsStep(p, dt)
+
+    // Real drag — the cannon's actual world position follows the player.
+    cannon.carriageYaw = plYaw
+    cannon.px = p.px - Math.sin(plYaw) * CANNON_TOW_TRAIL_DIST
+    cannon.py = p.py
+    cannon.pz = p.pz - Math.cos(plYaw) * CANNON_TOW_TRAIL_DIST
+  }
+
+  Net.sendCannonState(cannon)
+  followCam()
+  Net.sendState(Net.mySlot, p)
+}
+
+// ═══════════════════════════════════════════════════════
+//  BOT AI
+// ═══════════════════════════════════════════════════════
+function updateBot(p, dt) {
+  tryRecover(p)
+
+  if (p.isRagdoll) {
+    physicsStep(p, dt)
+    Net.sendState(p.idx, p)
+    return
+  }
+
+  if (p.grounded) p.hasWallJump = true
+  if (p.atkCD    > 0) p.atkCD    -= dt
+  if (p.aiJumpCD > 0) p.aiJumpCD -= dt
+
+  if (p.isAttacking) {
+    p.attackTimer -= dt;  sweepHits(p)
+    if (p.attackTimer <= 0) { p.isAttacking=false; p.atkCD = p.atkHit ? 0 : 1.0+Math.random()*0.3 }
+  }
+
+  // Re-think periodically
+  p.thinkT -= dt
+  if (p.thinkT <= 0) {
+    p.thinkT = 0.40 + Math.random()*0.90
+    let best=-1, bestD=Infinity
+    for (let i=0; i<potatoes.length; i++) {
+      if (potatoes[i]===p || potatoes[i].isRagdoll) continue
+      const dx=potatoes[i].px-p.px, dz=potatoes[i].pz-p.pz
+      const d2=dx*dx+dz*dz
+      if (d2<bestD) { bestD=d2; best=i }
+    }
+    p.target  = best
+    p.aiSprint = Math.random() < 0.58
+    p.aiBlock  = Math.random() < 0.18
+    p.aiJump   = Math.random() < 0.28
+  }
+
+  const tgt = potatoes[p.target]
+  if (!tgt) { physicsStep(p, dt); return }
+
+  const dx=tgt.px-p.px, dz=tgt.pz-p.pz, dist=Math.sqrt(dx*dx+dz*dz)
+  // Face the target with some imprecision for goofy feel
+  p.yaw   = Math.atan2(dx, dz) + Math.sin(Date.now()*0.0007 + p.idx*1.9)*0.30
+  p.pitch = Math.atan2(tgt.py-p.py, dist) * 0.4
+
+  const sy=Math.sin(p.yaw), cy=Math.cos(p.yaw), spd=p.aiSprint?SPRINT*0.82:WALK
+  let mx=0, mz=0
+  if (dist > 2.6)     { mx=sy*spd;      mz=cy*spd      }
+  else if (dist<1.4)  { mx=-sy*spd*0.5; mz=-cy*spd*0.5 }
+
+  if (p.grounded) { p.vx=mx; p.vz=mz }
+  else { p.vx=mx*AIR_CTL+p.vx*(1-AIR_CTL); p.vz=mz*AIR_CTL+p.vz*(1-AIR_CTL) }
+
+  // Occasional jump
+  if (p.aiJump && p.grounded && p.aiJumpCD <= 0) {
+    p.vy=JUMP_V*(0.68+Math.random()*0.32); p.aiJumpCD=1.6+Math.random()*0.9; p.aiJump=false
+  }
+  // Opportunistic wall-jump
+  if (!p.grounded && p.hasWallJump) {
+    const wn = wallNormal(p.px, p.py, p.pz)
+    if (wn && Math.random()<0.03) {
+      p.vy=JUMP_V*0.74; p.vx+=wn.x*SPRINT*0.55; p.vz+=wn.z*SPRINT*0.55; p.hasWallJump=false
+    }
+  }
+
+  if (!p.isAttacking && p.atkCD<=0 && dist<3.5 && Math.random()<0.07) startAttack(p)
+  p.isBlocking = p.aiBlock && dist<4.5
+
+  physicsStep(p, dt)
+  Net.sendState(p.idx, p)
+}
+
+// Applies a remote-owned slot's latest network packet directly (no local
+// physics — the owning client, whether a human or the host running a bot,
+// is authoritative for this slot).
+function applyRemoteState(p, msg) {
+  p.px=msg.px; p.py=msg.py; p.pz=msg.pz
+  p.vx=msg.vx; p.vy=msg.vy; p.vz=msg.vz
+  p.rx=msg.rx; p.ry=msg.ry; p.rz=msg.rz
+  p.yaw=msg.yaw; p.pitch=msg.pitch
+  p.isRagdoll=msg.isRagdoll; p.isAttacking=msg.isAttacking; p.isBlocking=msg.isBlocking
+  p.blockSide=msg.blockSide; p.launches=msg.launches
+  if (msg.hasBlunderbuss !== undefined) p.hasBlunderbuss = msg.hasBlunderbuss
+  if (msg.activeWeapon   !== undefined) p.activeWeapon   = msg.activeWeapon
+  if (msg.bbReload       !== undefined) p.bbReload       = msg.bbReload
+  if (msg.name) p.name = msg.name
+}
+
+// ═══════════════════════════════════════════════════════
+//  MATCH / HUD
+// ═══════════════════════════════════════════════════════
+let matchTime=MATCH_S, matchRunning=false
+
+const timerEl  = document.getElementById('timer')
+const launchEl = document.getElementById('launches')
+const boardEl  = document.getElementById('board')
+const ministryEl = document.getElementById('ministryCounter')
+const msgEl    = document.getElementById('msg')
+const subEl    = document.getElementById('sub')
+const ctrlEl   = document.getElementById('controls')
+const indEl    = document.getElementById('indicator')
+const hitmarkEl= document.getElementById('hitmark')
+const nametagsEl = document.getElementById('nametags')
+const debugEl = document.getElementById('debugOverlay')
+const nametagDivs = {}   // slot -> div element
+
+// ═══════════════════════════════════════════════════════
+//  SETTINGS PANEL
+// ═══════════════════════════════════════════════════════
+const settingsPanelEl   = document.getElementById('settingsPanel')
+const settingsBoxEl     = document.getElementById('settingsBox')
+const hostSettingsColEl = document.getElementById('hostSettingsCol')
+const hostControlsColEl = document.getElementById('hostControlsCol')
+const keybindListEl     = document.getElementById('keybindList')
+const overlayChecksEl   = document.getElementById('overlayChecks')
+
+function toggleSettingsPanel() {
+  const opening = settingsPanelEl.classList.contains('hidden')
+  if (opening) {
+    settingsPanelEl.classList.remove('hidden')
+    hostSettingsColEl.classList.toggle('hidden', !Net.isHost)
+    hostControlsColEl.classList.toggle('hidden', !Net.isHost)
+    settingsBoxEl.classList.toggle('single-col', !Net.isHost)
+    document.exitPointerLock()
+    renderKeybindList()
+    renderOverlayChecks()
+    syncHostSettingsInputs()
+  } else {
+    settingsPanelEl.classList.add('hidden')
+    rebindingAction = null
+  }
+}
+document.getElementById('settingsCloseBtn').addEventListener('click', toggleSettingsPanel)
+
+// ── Keybinds ──────────────────────────────────────────────
+function keyLabel(code) {
+  if (!code) return '(mouse only)'
+  return code.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Arrow/, '')
+}
+function renderKeybindList() {
+  keybindListEl.innerHTML = ''
+  for (const action of Object.keys(DEFAULT_BINDS)) {
+    const row = document.createElement('div')
+    row.className = 'keybind-row'
+    const label = document.createElement('span')
+    label.textContent = BIND_LABELS[action]
+    const btn = document.createElement('button')
+    btn.textContent = (rebindingAction === action) ? 'Press a key…' : keyLabel(settings.binds[action])
+    if (rebindingAction === action) btn.classList.add('waiting')
+    btn.addEventListener('click', () => {
+      rebindingAction = action
+      renderKeybindList()
+    })
+    row.appendChild(label)
+    row.appendChild(btn)
+    keybindListEl.appendChild(row)
+  }
+}
+
+// ── Debug overlay toggles ────────────────────────────────
+const OVERLAY_LABELS = {
+  fps:'FPS / frame time', mouse:'Mouse button state',
+  pointerLock:'Pointer lock state', slot:'Slot / host status', match:'Match running state',
+}
+function renderOverlayChecks() {
+  overlayChecksEl.innerHTML = ''
+  for (const key of Object.keys(OVERLAY_LABELS)) {
+    const row = document.createElement('label')
+    row.className = 'overlay-check-row'
+    const cb = document.createElement('input')
+    cb.type = 'checkbox'
+    cb.checked = settings.overlay[key]
+    cb.addEventListener('change', () => { settings.overlay[key] = cb.checked })
+    row.appendChild(cb)
+    row.appendChild(document.createTextNode(OVERLAY_LABELS[key]))
+    overlayChecksEl.appendChild(row)
+  }
+}
+
+// ── Player setting inputs ────────────────────────────────
+const setSensEl = document.getElementById('setSens'), setSensValEl = document.getElementById('setSensVal')
+setSensEl.addEventListener('input', () => {
+  settings.sensitivity = parseFloat(setSensEl.value)
+  setSensValEl.textContent = settings.sensitivity.toFixed(2)
+})
+
+const setFovEl = document.getElementById('setFov'), setFovValEl = document.getElementById('setFovVal')
+setFovEl.addEventListener('input', () => {
+  settings.fov = parseFloat(setFovEl.value)
+  setFovValEl.textContent = settings.fov + '°'
+  camera.fov = settings.fov * Math.PI / 180
+})
+
+// ── Host setting inputs — live-adjustable, broadcast on every change ────
+function fmtMatchLen(s) {
+  return Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0')
+}
+function applyAndBroadcastHostSettings(patch) {
+  const oldLength = hostSettings.matchLength
+  hostSettings = { ...hostSettings, ...patch }
+  // Preserve elapsed progress when match length changes mid-match.
+  if (patch.matchLength !== undefined && matchRunning) {
+    matchTime = Math.max(0, matchTime + (hostSettings.matchLength - oldLength))
+  }
+  Net.sendHostSettings(hostSettings)
+}
+function syncHostSettingsInputs() {
+  setMatchLenEl.value = hostSettings.matchLength
+  setMatchLenValEl.textContent = fmtMatchLen(hostSettings.matchLength)
+  setSpatMultEl.value = hostSettings.spatulaMult
+  setSpatMultValEl.textContent = hostSettings.spatulaMult.toFixed(2) + '×'
+  setBBMultEl.value = hostSettings.bbMult
+  setBBMultValEl.textContent = hostSettings.bbMult.toFixed(2) + '×'
+  setMuMultEl.value = hostSettings.muMult
+  setMuMultValEl.textContent = hostSettings.muMult.toFixed(2) + '×'
+  setGravityEl.value = hostSettings.gravityMult
+  setGravityValEl.textContent = hostSettings.gravityMult.toFixed(2) + '×'
+  setWeaponsEnabledEl.checked = hostSettings.weaponSpawnsEnabled
+  setBotCountEl.value = hostSettings.botCount
+  setBotCountValEl.textContent = hostSettings.botCount
+}
+
+const setMatchLenEl = document.getElementById('setMatchLen'), setMatchLenValEl = document.getElementById('setMatchLenVal')
+setMatchLenEl.addEventListener('input', () => {
+  const v = parseFloat(setMatchLenEl.value)
+  setMatchLenValEl.textContent = fmtMatchLen(v)
+  if (Net.isHost) applyAndBroadcastHostSettings({ matchLength:v })
+})
+const setSpatMultEl = document.getElementById('setSpatMult'), setSpatMultValEl = document.getElementById('setSpatMultVal')
+setSpatMultEl.addEventListener('input', () => {
+  const v = parseFloat(setSpatMultEl.value)
+  setSpatMultValEl.textContent = v.toFixed(2) + '×'
+  if (Net.isHost) applyAndBroadcastHostSettings({ spatulaMult:v })
+})
+const setBBMultEl = document.getElementById('setBBMult'), setBBMultValEl = document.getElementById('setBBMultVal')
+setBBMultEl.addEventListener('input', () => {
+  const v = parseFloat(setBBMultEl.value)
+  setBBMultValEl.textContent = v.toFixed(2) + '×'
+  if (Net.isHost) applyAndBroadcastHostSettings({ bbMult:v })
+})
+const setMuMultEl = document.getElementById('setMuMult'), setMuMultValEl = document.getElementById('setMuMultVal')
+setMuMultEl.addEventListener('input', () => {
+  const v = parseFloat(setMuMultEl.value)
+  setMuMultValEl.textContent = v.toFixed(2) + '×'
+  if (Net.isHost) applyAndBroadcastHostSettings({ muMult:v })
+})
+const setGravityEl = document.getElementById('setGravity'), setGravityValEl = document.getElementById('setGravityVal')
+setGravityEl.addEventListener('input', () => {
+  const v = parseFloat(setGravityEl.value)
+  setGravityValEl.textContent = v.toFixed(2) + '×'
+  if (Net.isHost) applyAndBroadcastHostSettings({ gravityMult:v })
+})
+const setWeaponsEnabledEl = document.getElementById('setWeaponsEnabled')
+setWeaponsEnabledEl.addEventListener('change', () => {
+  if (Net.isHost) applyAndBroadcastHostSettings({ weaponSpawnsEnabled: setWeaponsEnabledEl.checked })
+})
+const setBotCountEl = document.getElementById('setBotCount'), setBotCountValEl = document.getElementById('setBotCountVal')
+setBotCountEl.addEventListener('input', () => {
+  const v = parseInt(setBotCountEl.value, 10)
+  setBotCountValEl.textContent = v
+  if (Net.isHost) applyAndBroadcastHostSettings({ botCount:v })
+})
+document.getElementById('spawnSheepBtn').addEventListener('click', () => {
+  if (Net.isHost) spawnSheepNow()
+})
+
+function flashHitMarker() {
+  hitmarkEl.classList.remove('flash')
+  void hitmarkEl.offsetWidth   // force reflow so animation restarts cleanly
+  hitmarkEl.classList.add('flash')
+}
+
+function fmtTime(s) {
+  return Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0')
+}
+
+// A slot is "locally owned" (i.e. this browser tab is the physics authority
+// for it) if it's our own player, OR — when we're the host — it's a slot
+// nobody has connected to, in which case we run the bot AI for it.
+// A slot counts as an active bot only if it's unconnected AND its rank
+// among unconnected slots (ascending index order) falls within the host's
+// live-adjustable bot count. Pure function of shared/synced state, so
+// every client (not just the host) computes the same answer independently.
+function isBotSlot(idx) {
+  let rank = 0
+  for (let i=0; i<=idx; i++) {
+    const r = Net.roster[i]
+    if (!r || !r.connected) rank++
+  }
+  return rank <= hostSettings.botCount
+}
+
+function isLocallyOwned(idx) {
+  if (idx === Net.mySlot) return true
+  if (Net.isHost) {
+    const r = Net.roster[idx]
+    if (r && r.connected) return false
+    return isBotSlot(idx)
+  }
+  return false
+}
+
+// Every client computes this the same way (pure function of Net.roster +
+// hostSettings.botCount, both already synced), so excess bot slots hide
+// consistently for everyone, not just the host.
+function updateSlotVisibility() {
+  for (let i=0; i<potatoes.length; i++) {
+    if (i === Net.mySlot) { potatoes[i].slotActive = true; continue }
+    const connected = Net.roster[i] && Net.roster[i].connected
+    potatoes[i].slotActive = !!connected || isBotSlot(i)
+  }
+}
+
+function displayName(p) {
+  if (p.idx === Net.mySlot) return 'You'
+  const r = Net.roster[p.idx]
+  if (r && r.connected) return r.name || ('Player ' + (p.idx + 1))
+  return BOT_NAMES[p.idx % BOT_NAMES.length]
+}
+
+// Rotating flavor text for HUD status — a fresh random pick is chosen each
+// time a status STARTS (not every frame), so it doesn't flicker while held.
+const STATUS_JOKES = {
+  blocking: ["🛡 BLOCKING", "🛡 BLOCKING — a wafer-thin defense", "🛡 BLOCKING — none shall pass", "🛡 BLOCKING — 'tis but a scratch, probably"],
+  swinging: ["⚔ SWINGING", "⚔ SWINGING — get on with it!", "⚔ SWINGING — a most vicious spatula", "⚔ SWINGING — right, that'll learn him"],
+  launched: ["💫 LAUNCHED", "💫 LAUNCHED — gone to see the Alps", "💫 LAUNCHED — pining for solid ground", "💫 LAUNCHED — flying at a reduced altitude"],
+  bbReady:  ["🔫 BLUNDERBUSS READY", "🔫 BLUNDERBUSS READY — widely dispersed and ready", "🔫 BLUNDERBUSS READY — bring out your spread"],
+  muReady:  ["🎯 MUSKET READY", "🎯 MUSKET READY — sudden, but inevitable", "🎯 MUSKET READY — one shot, one loudly regretted potato"],
+  cannonReady: ["💣 CANNON READY", "💣 CANNON READY — a most vicious piece of artillery", "💣 CANNON READY — E: tow, F: dismount"],
+  cannonTow:   ["🚜 TOWING CANNON", "🚜 TOWING CANNON — mind the wheels", "🚜 TOWING CANNON — E: aim mode, F: dismount"],
+}
+let curIndKey = null, curIndText = ''
+function pickIndicator(key, pool) {
+  if (curIndKey !== key) {
+    curIndKey = key
+    curIndText = pool[Math.floor(Math.random()*pool.length)]
+  }
+  return curIndText
+}
+
+function updateHUD() {
+  timerEl.textContent  = matchRunning ? fmtTime(matchTime) : '10:00'
+  const pl = Net.mySlot !== null ? potatoes[Net.mySlot] : null
+  launchEl.textContent = 'Launches: ' + (pl?.launches ?? 0)
+  boardEl.innerHTML = [...potatoes]
+    .sort((a,b)=>b.launches-a.launches)
+    .map(p => {
+      const you = p.idx === Net.mySlot
+      return `<span style="color:${you?'#e8c84a':'#ccc'}">${you?'▶':'·'} ${displayName(p)}: ${p.launches}</span>`
+    }).join('<br>')
+  ministryEl.textContent = 'The Ministry of Experimental Livestock: ' + ministryCount
+  if (!pl) return
+
+  let key = 'idle'
+  if (cannonHolder === Net.mySlot) {
+    key = (cannon.mode === 'tow') ? 'cannonTow' : (cannon.reload > 0 ? 'cannonReloading' : 'cannonReady')
+  } else if (pl.activeWeapon === 'blunderbuss') key = pl.bbReload > 0 ? 'bbReloading' : 'bbReady'
+  else if (pl.activeWeapon === 'musket') key = pl.muReload > 0 ? 'muReloading' : 'muReady'
+  if (pl.isBlocking)  key = 'blocking'
+  if (pl.isAttacking) key = 'swinging'
+  if (pl.isRagdoll)   key = 'launched'
+
+  let ind = ''
+  if (key === 'bbReloading') ind = `🔫 RELOADING (${pl.bbReload.toFixed(1)}s)`
+  else if (key === 'muReloading') ind = `🎯 RELOADING (${pl.muReload.toFixed(1)}s)`
+  else if (key === 'cannonReloading') ind = `💣 RELOADING (${cannon.reload.toFixed(1)}s)`
+  else if (key === 'idle') curIndKey = null
+  else ind = pickIndicator(key, STATUS_JOKES[key])
+
+  indEl.textContent = ind
+}
+
+// TEMPORARY DIAGNOSTIC — safe to delete once input issues are confirmed fixed.
+function updateDebugOverlay() {
+  if (!debugEl) return
+  const ov = settings.overlay
+  const lines = []
+  if (ov.fps) {
+    const rawMs = engine.getDeltaTime()
+    lines.push(`FPS: ${engine.getFps().toFixed(1)}  (raw frame: ${rawMs.toFixed(1)}ms, clamped dt: ${Math.min(rawMs,50).toFixed(1)}ms)`)
+  }
+  if (ov.mouse) {
+    lines.push(`LMB down: ${lmbDown}`)
+    lines.push(`RMB down: ${rmbDown}`)
+  }
+  if (ov.pointerLock) lines.push(`Pointer locked: ${locked}`)
+  if (ov.slot)  lines.push(`Slot: ${Net.mySlot}  Host: ${Net.isHost}`)
+  if (ov.match) lines.push(`Match running: ${matchRunning}`)
+
+  if (lines.length === 0) {
+    debugEl.style.display = 'none'
+  } else {
+    debugEl.style.display = 'block'
+    debugEl.textContent = lines.join('\n')
+  }
+}
+
+function updateNametags() {
+  const rw = engine.getRenderWidth(), rh = engine.getRenderHeight()
+  const viewport = camera.viewport.toGlobal(rw, rh)
+  const world = BABYLON.Matrix.Identity()
+  const transform = scene.getTransformMatrix()
+
+  for (let slot = 0; slot < potatoes.length; slot++) {
+    const isHumanOther = slot !== Net.mySlot && Net.roster[slot] && Net.roster[slot].connected
+    let div = nametagDivs[slot]
+
+    if (!isHumanOther) {
+      if (div) div.style.display = 'none'
+      continue
+    }
+
+    const p = potatoes[slot]
+    const headPos = new BABYLON.Vector3(p.px, p.py + 1.0, p.pz)
+    const screen = BABYLON.Vector3.Project(headPos, world, transform, viewport)
+
+    if (!div) {
+      div = document.createElement('div')
+      div.className = 'nametag'
+      nametagsEl.appendChild(div)
+      nametagDivs[slot] = div
+    }
+
+    // screen.z < 1 means the point is in front of the camera
+    if (screen.z < 0 || screen.z > 1) {
+      div.style.display = 'none'
+    } else {
+      div.style.display = 'block'
+      div.style.left = screen.x + 'px'
+      div.style.top  = screen.y + 'px'
+      div.textContent = displayName(p)
+    }
+  }
+}
+
+function resetPotato(p, sp) {
+  p.px=sp[0]; p.py=sp[1]; p.pz=sp[2]
+  p.vx=p.vy=p.vz=0
+  p.rx=p.ry=p.rz=0;  p.avx=p.avy=p.avz=0
+  p.isRagdoll=false;  p.launches=0
+  p.isAttacking=false; p.atkCD=0;  p.isBlocking=false;  p.blockSide=1
+  p.isSprinting=false
+  p.grounded=false;    p.hasWallJump=true
+  p.hasBlunderbuss=false; p.activeWeapon='spatula'; p.bbReload=0
+  p.hasMusket=false; p.muReload=0
+}
+
+// Called on every client — deterministic given SPAWNS, so no reset payload
+// needs to travel over the network except the musket's corner pick (which
+// the host decides once and broadcasts, since Math.random() can't be
+// trusted to agree across clients).
+function startMatch(cornerIdx) {
+  for (let i=0; i<potatoes.length; i++) resetPotato(potatoes[i], SPAWNS[i])
+  bbHolder = null
+  muHolder = null
+  cannonHolder = null
+  cannon = {
+    px: CANNON_SPAWN[0], py: CANNON_SPAWN[1], pz: CANNON_SPAWN[2],
+    yaw: Math.PI, pitch: 0, carriageYaw: Math.PI,
+    mode: 'fire', reload: 0,
+  }
+  for (const b of cannonballs) b.mesh.dispose()
+  cannonballs = []
+  muSpawnIdx = (cornerIdx !== undefined) ? cornerIdx : Math.floor(Math.random()*MU_SPAWNS.length)
+  sheep.active = false
+  sheep.timer = SHEEP_MIN_INTERVAL + Math.random()*(SHEEP_MAX_INTERVAL-SHEEP_MIN_INTERVAL)
+  ministryCount = 0
+  matchTime=hostSettings.matchLength;  matchRunning=true
+  msgEl.style.display  = 'none'
+  subEl.style.display  = 'none'
+  ctrlEl.style.display = 'none'
+}
+
+const WIN_JOKES  = ["Right, this calls for a very special plan.", "He's got better things to do tonight than lie in the mud and recover.", "A most vicious spatula indeed."]
+const LOSE_JOKES = ["He's not dead, he's pining for solid ground.", "'Tis but a scratch.", "Always look on the bright side of launching."]
+function showResults(winner) {
+  const isMe = winner.idx === Net.mySlot
+  msgEl.textContent = isMe ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ'
+  const joke = (isMe ? WIN_JOKES : LOSE_JOKES)[Math.floor(Math.random() * (isMe ? WIN_JOKES : LOSE_JOKES).length)]
+  subEl.textContent = `${winner.name} — ${winner.launches} launch${winner.launches!==1?'es':''}\n${joke}\n\nClick to play again`
+  msgEl.style.display = 'block'
+  subEl.style.display = 'block'
+}
+
+// Only the HOST calls this — it's the single source of truth for who won,
+// and broadcasts the result so everyone else's screen matches.
+function endMatch() {
+  matchRunning=false;  gameStarted=false
+  const w = [...potatoes].sort((a,b)=>b.launches-a.launches)[0]
+  const winner = { idx:w.idx, name:displayName(w), launches:w.launches }
+  showResults(winner)
+  Net.sendMatchEnd({ winnerSlot:winner.idx, winnerName:winner.name, winnerLaunches:winner.launches })
+}
+
+Net.onMatchStart = (cornerIdx) => {
+  if (Net.isHost) return   // host already started locally when it clicked
+  gameStarted = true
+  startMatch(cornerIdx)
+  startMusic()
+}
+Net.onMatchTick = (t) => {
+  if (!Net.isHost) matchTime = t
+}
+Net.onMatchEnd = (msg) => {
+  if (Net.isHost) return   // host already showed its own result
+  matchRunning = false;  gameStarted = false
+  showResults({ idx:msg.winnerSlot, name:msg.winnerName, launches:msg.winnerLaunches })
+}
+Net.onHit = (msg) => {
+  const t = potatoes[msg.targetSlot]
+  if (!t) return
+  t.vx=msg.vx; t.vy=msg.vy; t.vz=msg.vz
+  t.avx=msg.avx; t.avy=msg.avy; t.avz=msg.avz
+  t.isRagdoll = true
+  dropBlunderbussIfHeld(t)
+  dropMusketIfHeld(t)
+  dismountCannonIfMounted(t)
+  if (msg.weapon === 'blunderbuss' || msg.weapon === 'musket') playThudSound()
+}
+Net.onWeaponPickup = (weapon, slot) => {
+  if (weapon === 'blunderbuss') {
+    if (bbHolder !== null) return   // we already saw someone claim it — ignore stragglers
+    bbHolder = slot
+    const p = potatoes[slot]
+    if (p) { p.hasBlunderbuss = true; p.activeWeapon = 'blunderbuss'; p.bbReload = 0 }
+  } else if (weapon === 'musket') {
+    if (muHolder !== null) return
+    muHolder = slot
+    const p = potatoes[slot]
+    if (p) { p.hasMusket = true; p.activeWeapon = 'musket'; p.muReload = 0 }
+  } else if (weapon === 'cannon') {
+    if (cannonHolder !== null) return
+    cannonHolder = slot
+    if (slot === Net.mySlot) cannon.mode = 'fire'   // always mount into fire mode by default
+  }
+}
+Net.onWeaponReturn = (weapon) => {
+  if (weapon === 'blunderbuss') returnBlunderbussToSpawn(false)
+  else if (weapon === 'musket') returnMusketToSpawn(false)
+  else if (weapon === 'cannon') cannonHolder = null   // position/aim deliberately left as-is, see returnCannonMount()
+}
+Net.onShotFX = (msg) => {
+  const target = msg.targetSlot >= 0 ? potatoes[msg.targetSlot] : null
+  const muzzle = new BABYLON.Vector3(msg.mx, msg.my, msg.mz)
+  if (msg.weapon === 'musket') {
+    playMusketShotFX(muzzle, msg.aimYaw, msg.aimPitch, target)
+  } else {
+    playBlunderbussShotFX(muzzle, msg.aimYaw, msg.aimPitch, target, msg.hits)
+  }
+}
+Net.onHostSettings = (incoming) => {
+  if (Net.isHost) return   // host is the source of truth for its own changes
+  const oldLength = hostSettings.matchLength
+  hostSettings = { ...hostSettings, ...incoming }
+  if (matchRunning && incoming.matchLength !== undefined) {
+    matchTime = Math.max(0, matchTime + (hostSettings.matchLength - oldLength))
+  }
+  if (!settingsPanelEl.classList.contains('hidden')) syncHostSettingsInputs()
+}
+Net.onSheepState = (msg) => {
+  if (Net.isHost) return   // host is already the authority on its own sheep
+  sheep.active = msg.active
+  sheep.px = msg.px;  sheep.py = msg.py;  sheep.pz = msg.pz
+  sheep.tx = msg.tx;  sheep.tz = msg.tz
+}
+Net.onSheepExplode = (msg) => {
+  if (Net.isHost) return   // host already applied this directly
+  for (const a of msg.affected) {
+    const t = potatoes[a.slot]
+    if (!t) continue
+    t.vx=a.vx; t.vy=a.vy; t.vz=a.vz
+    t.avx=a.avx; t.avy=a.avy; t.avz=a.avz
+    t.isRagdoll = true
+    dropBlunderbussIfHeld(t)
+    dropMusketIfHeld(t)
+    dismountCannonIfMounted(t)
+  }
+  ministryCount += msg.affected.length
+  playSheepExplosionFX({ px:msg.px, py:msg.py, pz:msg.pz })
+}
+Net.onCannonState = (msg) => {
+  if (cannonHolder === Net.mySlot) return   // we're the driver — we're already authoritative
+  cannon.px = msg.px;  cannon.py = msg.py;  cannon.pz = msg.pz
+  cannon.yaw = msg.yaw;  cannon.pitch = msg.pitch;  cannon.carriageYaw = msg.carriageYaw
+  cannon.mode = msg.mode;  cannon.reload = msg.reload
+}
+Net.onCannonExplode = (msg) => {
+  const impact = { px:msg.px, py:msg.py, pz:msg.pz }
+
+  const applyHit = (a) => {
+    const t = potatoes[a.slot]
+    if (!t) return
+    t.vx=a.vx; t.vy=a.vy; t.vz=a.vz
+    t.avx=a.avx; t.avy=a.avy; t.avz=a.avz
+    t.isRagdoll = true
+    dropBlunderbussIfHeld(t)
+    dropMusketIfHeld(t)
+    dismountCannonIfMounted(t)
+  }
+  if (msg.target) applyHit(msg.target)
+  for (const a of msg.affected) applyHit(a)
+
+  // The real flight already happened (this message only arrives once the
+  // shooter's own simulation determined impact) — no artificial delay
+  // needed, just play the puff/boom now and remove our visual replica.
+  playCannonImpactFX(impact, { x:msg.nx, y:msg.ny, z:msg.nz })
+  const i = cannonballs.findIndex(b => !b.authoritative && b.ownerSlot === msg.ownerSlot)
+  if (i !== -1) { cannonballs[i].mesh.dispose();  cannonballs.splice(i, 1) }
+}
+Net.onCannonFired = (msg) => {
+  if (msg.ownerSlot === Net.mySlot) return   // we already spawned our own authoritative ball
+  spawnCannonball(
+    { x:msg.mx, y:msg.my, z:msg.mz },
+    { x:msg.dx, y:msg.dy, z:msg.dz },
+    msg.ownerSlot, false
+  )
+}
+Net.onRoster = () => {
+  if (!gameStarted && !matchRunning && Net.ready) {
+    const names = Object.values(Net.roster).filter(r => r.connected).length
+    if (Net.isHost) {
+      setLobbyMessage('FARTNITE', `${names}/6 potatoes present and accounted for\nClick anywhere to start — get on with it!`)
+    } else {
+      setLobbyMessage('FARTNITE', `${names}/6 potatoes present and accounted for\nWaiting for the host… nobody expects a quick start`)
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  MAIN LOOP
+// ═══════════════════════════════════════════════════════
+let netTickAccum = 0
+let localInitDone = false
+
+engine.runRenderLoop(() => {
+  const dt = Math.min(engine.getDeltaTime() / 1000, 0.05)
+
+  // Finish setup the moment the server assigns us a slot.
+  if (!localInitDone && Net.ready) {
+    localInitDone = true
+    const me = potatoes[Net.mySlot]
+    me.isPlayer = true
+    me.name = 'Player ' + (Net.mySlot + 1)
+    if (Net.onRoster) Net.onRoster()
+  }
+
+  updateSlotVisibility()
+
+  if (matchRunning) {
+    if (Net.isHost) {
+      matchTime -= dt
+      netTickAccum += dt
+      if (netTickAccum > 0.5) { netTickAccum = 0; Net.sendMatchTick(matchTime) }
+      if (matchTime <= 0) { matchTime = 0; endMatch() }
+    } else {
+      matchTime = Math.max(0, matchTime - dt)
+    }
+
+    if (Net.mySlot !== null) updatePlayer(dt)
+    for (let i=0; i<potatoes.length; i++) {
+      if (i === Net.mySlot || !potatoes[i].slotActive) continue
+      if (isLocallyOwned(i)) updateBot(potatoes[i], dt)
+      else if (Net.remote[i]) applyRemoteState(potatoes[i], Net.remote[i])
+    }
+    if (Net.isHost) updateSheepHost(dt)
+    syncMeshes()
+  } else {
+    followCam()
+    syncMeshes()
+  }
+
+  updateHUD()
+  updateNametags()
+  updateDebugOverlay()
+  updateBlunderbuss()
+  updateMusket()
+  updateSheepVisual(dt)
+  updateCannonVisual()
+  updateCannonballs(dt)
+  updateBBEffects(dt)
+  scene.render()
+})
+
+window.addEventListener('resize', () => engine.resize())
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+buildArena()
+for (let i=0; i<6; i++)
+  makePotato(SPAWNS[i][0], SPAWNS[i][1], SPAWNS[i][2], false, i)
+const bb = buildBlunderbussMesh()
+const mu = buildMusketMesh()
+const smokeSystem = buildSmokeSystem()
+const sheepMesh = buildSheepMesh()
+const sheepPuffSystem = buildSheepPuffSystem()
+const cannonBlastCoreSystem = buildCannonBlastCore()
+const cannonBlastSkirtSystem = buildCannonBlastSkirt()
+const cannonMesh = buildCannonMesh()
+const cannonballMat = new BABYLON.StandardMaterial('cannonballMat', scene)
+cannonballMat.diffuseColor  = new BABYLON.Color3(0.15, 0.14, 0.13)
+cannonballMat.specularColor = new BABYLON.Color3(0.35, 0.33, 0.30)
+
+document.getElementById('loadingScreen').style.display = 'none'
+setLobbyMessage('CONNECTING…', 'Seeking the Holy Wi-Fi')
+Net.connect()
+</script>
+</body>
+</html>

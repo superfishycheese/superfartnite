@@ -31,12 +31,22 @@ const MIME = {
 //  Static file server
 // ─────────────────────────────────────────────────────────
 function serveStatic(req, res) {
-  let reqPath = decodeURIComponent(req.url.split('?')[0])
-  if (reqPath === '/') reqPath = '/index.html'
+  let reqPath
+  try { reqPath = decodeURIComponent(req.url.split('?')[0]) }
+  catch (e) { res.writeHead(400); res.end('Bad request'); return }
+  if (reqPath === '/api/music') {
+    fs.readdir(path.join(PUBLIC_DIR, 'music'), (err, files) => {
+      res.writeHead(200, { 'Content-Type': 'application/json' })
+      res.end(JSON.stringify(err ? [] : files.filter(f => /\.mp3$/i.test(f))))
+    })
+    return
+  }
+  if (reqPath === '/game') { res.writeHead(301, { Location: '/game/' }); res.end(); return }
+  if (reqPath.endsWith('/')) reqPath += 'index.html'
   const filePath = path.normalize(path.join(PUBLIC_DIR, reqPath))
 
   // Prevent path traversal outside of PUBLIC_DIR
-  if (!filePath.startsWith(PUBLIC_DIR)) {
+  if (filePath !== PUBLIC_DIR && !filePath.startsWith(PUBLIC_DIR + path.sep)) {
     res.writeHead(403); res.end('Forbidden'); return
   }
 

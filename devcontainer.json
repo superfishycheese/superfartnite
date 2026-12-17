@@ -2,12 +2,8 @@
   "name": "Fartnite Multiplayer",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:20",
   "postCreateCommand": "npm install",
-  "postStartCommand": "npm start &",
   "forwardPorts": [3000],
   "portsAttributes": {
-    "3000": {
-      "label": "Fartnite (game server)",
-      "onAutoForward": "openPreview"
-    }
+    "3000": { "label": "Fartnite (website + game)", "onAutoForward": "notify" }
   }
 }
